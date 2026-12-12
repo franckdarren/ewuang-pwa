@@ -30,6 +30,30 @@ export async function apiFetch(chemin: string, init?: RequestInit): Promise<Resp
   return fetch(url, avecJeton(init, neuf));
 }
 
+export type ResultatEnvoi = { ok: true; donnees: unknown } | { ok: false; message: string };
+
+/** Écriture JSON authentifiée (POST/PATCH/DELETE) avec message d'erreur prêt à afficher. */
+export async function apiEnvoyer(
+  chemin: string,
+  methode: "POST" | "PATCH" | "PUT" | "DELETE",
+  corps?: unknown,
+  messageDefaut = "L'opération a échoué. Réessayez.",
+): Promise<ResultatEnvoi> {
+  let res: Response;
+  try {
+    res = await apiFetch(chemin, {
+      method: methode,
+      headers: corps === undefined ? undefined : { "Content-Type": "application/json" },
+      body: corps === undefined ? undefined : JSON.stringify(corps),
+    });
+  } catch {
+    return { ok: false, message: "Connexion au serveur impossible. Vérifiez votre réseau et réessayez." };
+  }
+  if (res.status === 401) return { ok: false, message: "Votre session a expiré. Reconnectez-vous." };
+  if (!res.ok) return { ok: false, message: await messageErreur(res, messageDefaut) };
+  return { ok: true, donnees: await res.json().catch(() => null) };
+}
+
 /** Extrait le message d'erreur d'une réponse de l'API (`error` ou `errors[]`). */
 export async function messageErreur(res: Response, defaut: string): Promise<string> {
   try {

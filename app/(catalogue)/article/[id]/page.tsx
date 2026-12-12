@@ -5,6 +5,7 @@ import { imageArticle } from "@/components/catalogue/CarteArticle";
 import { article as lireArticle } from "@/lib/catalogue/serveur";
 import type { Article } from "@/lib/catalogue/types";
 import { estEnPromotion, formatFcfa, prixEffectif } from "@/lib/format";
+import { BoutonFavori } from "./BoutonFavori";
 import { SelecteurAchat } from "./SelecteurAchat";
 
 export async function generateMetadata(props: PageProps<"/article/[id]">) {
@@ -64,6 +65,10 @@ async function Fiche({ params }: { params: PageProps<"/article/[id]">["params"] 
 
   return (
     <article className="space-y-5">
+      <div className="relative">
+      <div className="absolute right-0 top-3 z-10">
+        <BoutonFavori articleId={a.id} />
+      </div>
       {images.length > 0 ? (
         <ul
           aria-label="Photos de l'article"
@@ -85,6 +90,7 @@ async function Fiche({ params }: { params: PageProps<"/article/[id]">["params"] 
       ) : (
         <div className="-mx-4 aspect-4/3 bg-surface" aria-hidden />
       )}
+      </div>
       {images.length > 1 && (
         <p className="-mt-3 text-center text-xs text-texte-secondaire">
           {images.length} photos — faites glisser pour les voir

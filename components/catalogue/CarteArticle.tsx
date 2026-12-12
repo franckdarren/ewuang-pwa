@@ -7,6 +7,8 @@ type Props = {
   article: Article;
   /** Les premières cartes visibles chargent leur image en priorité (LCP). */
   prioritaire?: boolean;
+  /** Faux quand la source ne renvoie pas le stock (favoris) : pas de bandeau « Épuisé » à tort. */
+  stockConnu?: boolean;
 };
 
 /** Image d'un article : la principale, sinon la première image de variation. */
@@ -14,10 +16,10 @@ export function imageArticle(a: Article): string | null {
   return a.image_principale ?? a.variations.find((v) => v.image)?.image ?? null;
 }
 
-export function CarteArticle({ article, prioritaire = false }: Props) {
+export function CarteArticle({ article, prioritaire = false, stockConnu = true }: Props) {
   const image = imageArticle(article);
   const promo = estEnPromotion(article);
-  const epuise = article.stock <= 0 && article.variations.every((v) => v.stock <= 0);
+  const epuise = stockConnu && article.stock <= 0 && article.variations.every((v) => v.stock <= 0);
 
   return (
     <Link

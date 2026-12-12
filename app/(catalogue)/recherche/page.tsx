@@ -29,7 +29,7 @@ async function Resultats({ searchParams }: { searchParams: PageProps<"/recherche
   return (
     <>
       <h1 className="mb-4 text-xl font-bold text-primaire">
-        Résultats pour « <span className="break-words">{q}</span> »
+        Résultats pour « <span className="wrap-break-word">{q}</span> »
       </h1>
       <GrilleArticles
         donnees={donnees}

@@ -8,10 +8,16 @@ import { OverlayChargement } from "@/components/ui/OverlayChargement";
 import { LIENS_LEGAUX } from "@/lib/config";
 import { useAuthStore } from "@/stores/authStore";
 
-/**
- * Profil — minimal en Phase 1 : identité, déconnexion, documents légaux.
- * Commandes, réclamations, notifications et édition du profil : Phase 2.
- */
+const MENU = [
+  { href: "/commandes", libelle: "Mes commandes" },
+  { href: "/messages", libelle: "Messages" },
+  { href: "/notifications", libelle: "Notifications" },
+  { href: "/favoris", libelle: "Mes favoris" },
+  { href: "/reclamations", libelle: "Mes réclamations" },
+  { href: "/remboursements", libelle: "Mes remboursements" },
+] as const;
+
+/** Profil : identité, accès aux écrans du compte, paramètres, documents légaux. */
 export function ContenuProfil() {
   const router = useRouter();
   const etat = useAuthStore((s) => s.etat);
@@ -69,6 +75,26 @@ export function ContenuProfil() {
         </p>
       )}
 
+      <nav aria-label="Mon compte" className="divide-y divide-bordure overflow-hidden rounded-2xl ring-1 ring-bordure">
+        {MENU.map((m) => (
+          <Link key={m.href} href={m.href} className="flex items-center justify-between px-4 py-3.5 text-sm font-medium hover:bg-surface">
+            {m.libelle}
+            <span aria-hidden className="text-texte-secondaire">
+              ›
+            </span>
+          </Link>
+        ))}
+      </nav>
+
+      <nav aria-label="Paramètres" className="divide-y divide-bordure overflow-hidden rounded-2xl ring-1 ring-bordure">
+        <Link href="/profil/modifier" className="flex justify-between px-4 py-3.5 text-sm hover:bg-surface">
+          Modifier mon profil <span aria-hidden>›</span>
+        </Link>
+        <Link href="/profil/mot-de-passe" className="flex justify-between px-4 py-3.5 text-sm hover:bg-surface">
+          Changer de mot de passe <span aria-hidden>›</span>
+        </Link>
+      </nav>
+
       <nav aria-label="Documents légaux" className="divide-y divide-bordure rounded-2xl ring-1 ring-bordure">
         <a href={LIENS_LEGAUX.conditions} target="_blank" rel="noopener noreferrer" className="flex justify-between px-4 py-3.5 text-sm hover:bg-surface">
           Conditions générales <span aria-hidden>↗</span>
@@ -81,6 +107,9 @@ export function ContenuProfil() {
       <Bouton variante="secondaire" onClick={handleDeconnexion} disabled={enCours}>
         Se déconnecter
       </Bouton>
+      <Link href="/profil/supprimer" className="block text-center text-sm text-erreur hover:underline">
+        Supprimer mon compte
+      </Link>
     </div>
   );
 }
