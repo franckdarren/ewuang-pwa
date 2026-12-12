@@ -1,120 +1,99 @@
-import Link from "next/link";
 import { connection } from "next/server";
+import { EnTete } from "@/components/coquille/EnTete";
+import { ContenuOnglet } from "@/components/coquille/Ecran";
 import { Suspense } from "react";
-import { CarteArticle } from "@/components/catalogue/CarteArticle";
-import { GrilleSquelette } from "@/components/catalogue/GrilleArticles";
+import { BarreRecherche } from "@/components/catalogue/BarreRecherche";
+import { RangeeProduits, RangeeSquelette } from "@/components/catalogue/Rangees";
+import { BarreFiltres, PuceFiltre, TitreSection, iconeCategorie } from "@/components/catalogue/Sections";
 import { categories, nouveautes, promotions } from "@/lib/catalogue/serveur";
 
 /**
- * Accueil : promotions, catégories, nouveautés.
+ * Accueil — `ClientHomePage` d'ewg, même ordre : recherche, catégories,
+ * Promotions (remontées au-dessus des nouveautés : c'est la section qui
+ * convertit le mieux), Nouveaux produits.
  *
- * Les sections sont rendues à la requête (`connection()`), servies depuis le
- * cache serveur de `lib/catalogue/serveur.ts`. Rendues au build, elles
- * figeraient le catalogue du moment — ou une liste vide si l'API était
- * injoignable depuis la machine de build.
+ * Sections rendues à la requête (`connection()`), servies depuis le cache
+ * serveur : rendues au build, elles figeraient le catalogue du moment.
  */
 export default function PageAccueil() {
   return (
-    <div className="space-y-8">
-      <Suspense fallback={<SectionSquelette titre="Promotions" />}>
-        <SectionPromotions />
-      </Suspense>
-      <Suspense fallback={<div className="h-10 animate-pulse rounded-full bg-surface" />}>
-        <RubanCategories />
-      </Suspense>
-      <Suspense fallback={<SectionSquelette titre="Nouveautés" />}>
-        <SectionNouveautes />
-      </Suspense>
-    </div>
+    <>
+      <EnTete />
+      <ContenuOnglet>
+        <div className="pb-4">
+          <BarreRecherche />
+        </div>
+
+        <TitreSection>Catégories</TitreSection>
+        <Suspense fallback={<PucesSquelette />}>
+          <PucesCategories />
+        </Suspense>
+
+        <div className="mt-5 mb-2.5">
+          <TitreSection voirTout="/articles">Promotions</TitreSection>
+        </div>
+        <Suspense fallback={<RangeeSquelette />}>
+          <Promotions />
+        </Suspense>
+
+        <div className="mt-6 mb-2.5">
+          <TitreSection voirTout="/articles">Nouveaux produits</TitreSection>
+        </div>
+        <Suspense fallback={<RangeeSquelette />}>
+          <Nouveautes />
+        </Suspense>
+      </ContenuOnglet>
+    </>
   );
 }
 
-function Titre({ children, lien }: { children: string; lien?: { href: string; libelle: string } }) {
+function PucesSquelette() {
   return (
-    <div className="mb-3 flex items-end justify-between">
-      <h2 className="text-lg font-bold text-primaire">{children}</h2>
-      {lien && (
-        <Link href={lien.href} className="text-sm font-semibold text-secondaire-fonce hover:underline">
-          {lien.libelle}
-        </Link>
-      )}
-    </div>
+    <BarreFiltres>
+      {[70, 90, 80, 100, 75].map((l) => (
+        <span key={l} className="shimmer h-11 shrink-0 rounded-[20px] bg-gray-200" style={{ width: l }} />
+      ))}
+    </BarreFiltres>
   );
 }
 
-function SectionSquelette({ titre }: { titre: string }) {
-  return (
-    <section>
-      <Titre>{titre}</Titre>
-      <GrilleSquelette nombre={4} />
-    </section>
-  );
-}
-
-async function SectionPromotions() {
-  await connection();
-  const articles = await promotions();
-  if (articles.length === 0) return null;
-  return (
-    <section aria-labelledby="titre-promotions">
-      <div id="titre-promotions">
-        <Titre lien={{ href: "/articles", libelle: "Tout voir" }}>Promotions</Titre>
-      </div>
-      {/* Ruban horizontal à défilement aimanté, comme le carrousel d'ewg. */}
-      <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 scrollbar-none">
-        {articles.map((a, i) => (
-          <li key={a.id} className="w-40 shrink-0 snap-start">
-            <CarteArticle article={a} prioritaire={i < 2} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-async function RubanCategories() {
+async function PucesCategories() {
   await connection();
   const liste = await categories();
-  if (liste.length === 0) return null;
   return (
-    <nav aria-label="Catégories">
-      <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none">
+    <div className="fondu-phase">
+      <BarreFiltres>
+        <PuceFiltre libelle="Tous" icone="grid_view_rounded" actif href="/categories" />
         {liste.map((c) => (
-          <li key={c.id} className="shrink-0">
-            <Link
-              href={`/categories/${c.id}`}
-              className="block rounded-full bg-surface px-4 py-2 text-sm font-medium text-primaire ring-1 ring-bordure hover:bg-secondaire/20"
-            >
-              {c.nom}
-            </Link>
-          </li>
+          <PuceFiltre key={c.id} libelle={c.nom} icone={iconeCategorie(c.nom)} actif={false} href={`/categories/${c.id}`} />
         ))}
-      </ul>
-    </nav>
+      </BarreFiltres>
+    </div>
   );
 }
 
-async function SectionNouveautes() {
+async function Promotions() {
+  await connection();
+  const articles = await promotions();
+  if (articles.length === 0) return <Vide texte="Aucune promotion en ce moment." />;
+  return (
+    <div className="fondu-phase">
+      <RangeeProduits articles={articles} />
+    </div>
+  );
+}
+
+async function Nouveautes() {
   await connection();
   const articles = await nouveautes();
+  if (articles.length === 0) return <Vide texte="Le catalogue est momentanément indisponible. Réessayez dans un instant." />;
   return (
-    <section aria-labelledby="titre-nouveautes">
-      <div id="titre-nouveautes">
-        <Titre lien={{ href: "/articles", libelle: "Tout voir" }}>Nouveautés</Titre>
-      </div>
-      {articles.length === 0 ? (
-        <p className="rounded-2xl bg-surface px-4 py-10 text-center text-sm text-texte-secondaire">
-          Le catalogue est momentanément indisponible. Réessayez dans un instant.
-        </p>
-      ) : (
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {articles.map((a) => (
-            <li key={a.id}>
-              <CarteArticle article={a} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <div className="fondu-phase">
+      <RangeeProduits articles={articles} nouveautes />
+    </div>
   );
+}
+
+function Vide({ texte }: { texte: string }) {
+  return <p className="rounded-2xl bg-white/70 px-4 py-8 text-center text-ewg-md text-texte-secondaire">{texte}</p>;
 }

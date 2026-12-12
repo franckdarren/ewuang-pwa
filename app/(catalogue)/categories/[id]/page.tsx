@@ -1,7 +1,9 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { GrilleArticles, GrilleSquelette, numeroPage } from "@/components/catalogue/GrilleArticles";
+import { BarreTitre, ContenuOnglet } from "@/components/coquille/Ecran";
+import { GrillePaginee, GrilleSquelette } from "@/components/catalogue/Rangees";
+import { numeroPage } from "@/lib/catalogue/pagination";
 import { categories, pageCategorie } from "@/lib/catalogue/serveur";
+import { PucesCategories } from "../PucesCategories";
 
 export async function generateMetadata(props: PageProps<"/categories/[id]">) {
   const { id } = await props.params;
@@ -9,17 +11,28 @@ export async function generateMetadata(props: PageProps<"/categories/[id]">) {
   return { title: c?.nom ?? "Catégorie" };
 }
 
+/** Même écran que l'onglet Catégories, la puce de la catégorie choisie active. */
 export default function PageCategorie(props: PageProps<"/categories/[id]">) {
   return (
-    <>
-      <Link href="/categories" className="mb-2 inline-block text-sm font-medium text-primaire hover:underline">
-        ← Catégories
-      </Link>
-      <Suspense fallback={<GrilleSquelette />}>
-        <Contenu params={props.params} searchParams={props.searchParams} />
-      </Suspense>
-    </>
+      <>
+      <BarreTitre titre="Articles par catégorie" />
+      <ContenuOnglet>
+        <Suspense fallback={<div className="h-[72px]" />}>
+          <Puces params={props.params} />
+        </Suspense>
+        <div className="mt-3">
+          <Suspense fallback={<GrilleSquelette />}>
+            <Contenu params={props.params} searchParams={props.searchParams} />
+          </Suspense>
+        </div>
+      </ContenuOnglet>
+      </>
   );
+}
+
+async function Puces({ params }: { params: PageProps<"/categories/[id]">["params"] }) {
+  const { id } = await params;
+  return <PucesCategories actif={id} />;
 }
 
 async function Contenu({
@@ -31,16 +44,11 @@ async function Contenu({
 }) {
   const { id } = await params;
   const page = numeroPage((await searchParams).page);
-  const [liste, donnees] = await Promise.all([categories(), pageCategorie(id, page)]);
-  const nom = liste.find((c) => c.id === id)?.nom ?? "Catégorie";
   return (
-    <>
-      <h1 className="mb-4 text-xl font-bold text-primaire">{nom}</h1>
-      <GrilleArticles
-        donnees={donnees}
-        urlPage={(p) => `/categories/${id}?page=${p}`}
-        messageVide="Aucun article dans cette catégorie pour le moment."
-      />
-    </>
+    <GrillePaginee
+      donnees={await pageCategorie(id, page)}
+      urlPage={(p) => `/categories/${id}?page=${p}`}
+      titreVide="Aucun article dans cette catégorie pour le moment."
+    />
   );
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Bouton } from "@/components/ui/Bouton";
 import { Champ, ChampMotDePasse } from "@/components/ui/Champ";
+import { Icone } from "@/components/ui/Icone";
 import { OverlayChargement } from "@/components/ui/OverlayChargement";
 import { seConnecter } from "@/lib/auth/client";
 import { useAuthStore } from "@/stores/authStore";
@@ -51,10 +52,15 @@ export function FormulaireConnexion() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-      {enCours && <OverlayChargement message="Connexion…" />}
+    // `LoginForm` d'ewg : e-mail, mot de passe, lien « Mot de passe oublié ? »,
+    // bouton 56 px avec flèche, puis « Pas encore de compte ? Inscrivez-vous ».
+    <form onSubmit={handleSubmit} noValidate>
+      {enCours && <OverlayChargement message="Connexion en cours..." />}
       <Champ
-        libelle="Adresse e-mail"
+        apparence="auth"
+        libelle="Adresse email"
+        placeholder="votre@email.com"
+        icone="alternate_email_rounded"
         type="email"
         autoComplete="email"
         inputMode="email"
@@ -63,29 +69,33 @@ export function FormulaireConnexion() {
         onChange={(e) => setEmail(e.target.value)}
       />
       <ChampMotDePasse
+        apparence="auth"
+        className="mt-4.5"
         libelle="Mot de passe"
+        placeholder="Votre mot de passe"
         autoComplete="current-password"
         required
         value={motDePasse}
         onChange={(e) => setMotDePasse(e.target.value)}
       />
-      <div className="text-right">
-        <Link href="/mot-de-passe-oublie" className="text-sm font-medium text-primaire hover:underline">
+      <div className="mt-2 text-right">
+        <Link href="/mot-de-passe-oublie" className="inline-block py-1 text-ewg-md font-semibold text-secondaire">
           Mot de passe oublié ?
         </Link>
       </div>
       {erreur && (
-        <p role="alert" className="rounded-xl bg-erreur/10 px-4 py-3 text-sm text-erreur">
+        <p role="alert" className="fondu-phase mt-3 flex items-start gap-2 rounded-xl bg-erreur px-4 py-3 text-ewg-base font-medium text-white">
+          <Icone nom="error_outline_rounded" taille={20} className="shrink-0" />
           {erreur}
         </p>
       )}
-      <Bouton type="submit" disabled={enCours || !email || !motDePasse}>
+      <Bouton type="submit" className="mt-7" disabled={enCours || !email || !motDePasse} iconeApres="arrow_forward_rounded">
         Se connecter
       </Bouton>
-      <p className="pt-2 text-center text-sm text-texte-secondaire">
+      <p className="mt-6 text-center text-ewg-base text-texte-secondaire">
         Pas encore de compte ?{" "}
-        <Link href="/inscription" className="font-semibold text-primaire hover:underline">
-          Créer un compte
+        <Link href="/inscription" className="font-bold text-primaire">
+          Inscrivez-vous
         </Link>
       </p>
     </form>

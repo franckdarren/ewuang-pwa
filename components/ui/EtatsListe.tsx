@@ -1,12 +1,18 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { Icone, type NomIcone } from "@/components/ui/Icone";
 
-/** États communs des listes du compte : chargement, erreur (avec réessai), vide. */
+/**
+ * États communs des listes, au style d'ewg : squelettes à reflet, `EmptyState`
+ * (rond turquoise de 88 px, icône, titre 16/700, sous-titre, bouton), erreur
+ * avec réessai, pastille de statut (`StatutChip`).
+ */
 
 export function ListeChargement({ lignes = 3 }: { lignes?: number }) {
   return (
     <div className="space-y-3" aria-busy="true" aria-label="Chargement">
       {Array.from({ length: lignes }, (_, i) => (
-        <div key={i} className="h-24 animate-pulse rounded-2xl bg-white ring-1 ring-bordure motion-reduce:animate-none" />
+        <div key={i} className="shimmer h-24 rounded-2xl bg-white shadow-carte" />
       ))}
     </div>
   );
@@ -14,28 +20,50 @@ export function ListeChargement({ lignes = 3 }: { lignes?: number }) {
 
 export function ListeErreur({ message, onReessayer }: { message: string; onReessayer: () => void }) {
   return (
-    <div role="alert" className="rounded-2xl bg-white p-6 text-center ring-1 ring-bordure">
-      <p className="text-sm text-erreur">{message}</p>
-      <button
-        type="button"
-        onClick={onReessayer}
-        className="mt-4 rounded-xl bg-primaire px-5 py-2.5 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primaire"
-      >
+    <div role="alert" className="flex flex-col items-center px-8 py-8 text-center">
+      <span className="flex h-22 w-22 items-center justify-center rounded-full bg-erreur/8 text-erreur/70">
+        <Icone nom="error_outline_rounded" taille={40} />
+      </span>
+      <p className="mt-5 text-ewg-lg font-bold text-primaire">Une erreur est survenue</p>
+      <p className="mt-2 text-ewg-base leading-normal text-texte-secondaire">{message}</p>
+      <button type="button" onClick={onReessayer} className="mt-7 rounded-[14px] bg-primaire px-6 py-3.5 text-ewg-base font-semibold text-white">
         Réessayer
       </button>
     </div>
   );
 }
 
-export function ListeVide({ titre, children }: { titre: string; children?: ReactNode }) {
+type PropsVide = {
+  titre: string;
+  icone?: NomIcone;
+  children?: ReactNode;
+  action?: { libelle: string; href: string };
+};
+
+/** `EmptyState` d'ewg. */
+export function ListeVide({ titre, icone = "notifications_none_rounded", children, action }: PropsVide) {
   return (
-    <div className="rounded-2xl bg-white p-8 text-center ring-1 ring-bordure">
-      <p className="font-semibold text-primaire">{titre}</p>
-      {children && <div className="mt-2 text-sm text-texte-secondaire">{children}</div>}
+    <div className="fondu-phase flex flex-col items-center px-8 py-8 text-center">
+      <span className="flex h-22 w-22 items-center justify-center rounded-full bg-secondaire/8 text-secondaire/70">
+        <Icone nom={icone} taille={40} />
+      </span>
+      <p className="mt-5 text-ewg-lg font-bold text-primaire">{titre}</p>
+      {children && <div className="mt-2 whitespace-pre-line text-ewg-base leading-normal text-texte-secondaire">{children}</div>}
+      {action && (
+        <Link href={action.href} className="mt-7 rounded-[14px] bg-primaire px-6 py-3.5 text-ewg-base font-semibold text-white">
+          {action.libelle}
+        </Link>
+      )}
     </div>
   );
 }
 
-export function PastilleStatut({ libelle, classes }: { libelle: string; classes: string }) {
-  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${classes}`}>{libelle}</span>;
+/** `StatutChip` d'ewg : pastille teintée arrondie 8, pictogramme 12 optionnel, libellé tronqué. */
+export function PastilleStatut({ libelle, classes, icone }: { libelle: string; classes: string; icone?: NomIcone }) {
+  return (
+    <span className={`inline-flex min-w-0 max-w-full items-center gap-1 rounded-lg px-2 py-0.75 text-ewg-xs font-bold ${classes}`}>
+      {icone && <Icone nom={icone} taille={12} className="shrink-0" />}
+      <span className="truncate">{libelle}</span>
+    </span>
+  );
 }

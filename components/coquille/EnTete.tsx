@@ -1,49 +1,77 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { BadgePanier } from "./BadgePanier";
+import { useEffect, useState } from "react";
+import { LienAvant } from "@/components/animations/Glissement";
+import { Icone } from "@/components/ui/Icone";
+import { apiFetch } from "@/lib/apiFetch";
+import { lireNombre, lireObjet } from "@/lib/catalogue/types";
+import { useEstHydrate } from "@/lib/useEstHydrate";
+import { useAuthStore } from "@/stores/authStore";
+import { nombreArticles, usePanierStore } from "@/stores/panierStore";
+import { MenuClient } from "./MenuClient";
 
 /**
- * En-tête de la coquille : logo, recherche, panier. La recherche est un simple
- * formulaire GET vers /recherche — fonctionne sans JavaScript.
+ * `ClientTopHeader` d'ewg : barre blanche de 70 px, collante, logo arrondi de
+ * 50 px à gauche ; à droite notifications (masquées pour un invité), panier et
+ * menu. Pastilles rouges plafonnées à « 9+ ».
  */
 export function EnTete() {
+  const etat = useAuthStore((s) => s.etat);
+  const hydrate = useEstHydrate();
+  const articles = usePanierStore((s) => nombreArticles(s.lignes));
+  const nonLues = useNonLues(etat === "connecte");
+
   return (
-    <header
-      className="sticky top-0 z-40 bg-primaire text-white"
-      style={{ paddingTop: "env(safe-area-inset-top)" }}
-    >
-      <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
-        <Link href="/" aria-label="Ewuang, accueil" className="shrink-0">
-          <Image src="/logo.png" alt="" width={36} height={32} className="h-8 w-auto" priority />
+    <header className="sticky top-0 z-40 bg-white" style={{ paddingTop: "env(safe-area-inset-top)", viewTransitionName: "en-tete" }}>
+      <div className="mx-auto flex h-17.5 max-w-3xl items-center gap-1 pl-4 pr-1">
+        <Link href="/" aria-label="Ewuang, accueil" className="mr-auto overflow-hidden rounded-[10px]">
+          <Image src="/logo1.png" alt="" width={50} height={50} priority className="h-12.5 w-12.5" />
         </Link>
-        <form action="/recherche" role="search" className="relative flex-1">
-          <label htmlFor="recherche-globale" className="sr-only">
-            Rechercher un article
-          </label>
-          <input
-            id="recherche-globale"
-            name="q"
-            type="search"
-            enterKeyHint="search"
-            placeholder="Rechercher un article"
-            className="h-10 w-full rounded-full bg-white/95 pl-10 pr-4 text-base text-texte placeholder:text-texte-secondaire/70 focus:outline-none focus:ring-2 focus:ring-secondaire"
-          />
-          <svg
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-texte-secondaire"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="M20 20l-3.5-3.5" />
-          </svg>
-        </form>
-        <BadgePanier />
+        {etat === "connecte" && (
+          <IconeAPastille href="/notifications" icone="notifications_outlined" nombre={nonLues} libelle="Notifications" />
+        )}
+        <IconeAPastille href="/panier" icone="shopping_cart_outlined" nombre={hydrate ? articles : 0} libelle="Panier" />
+        <MenuClient />
       </div>
     </header>
   );
+}
+
+function IconeAPastille({ href, icone, nombre, libelle }: { href: string; icone: "notifications_outlined" | "shopping_cart_outlined"; nombre: number; libelle: string }) {
+  return (
+    <LienAvant
+      href={href}
+      aria-label={nombre > 0 ? `${libelle}, ${nombre}` : libelle}
+      className="relative flex h-12 w-12 items-center justify-center text-primaire"
+    >
+      <Icone nom={icone} taille={24} />
+      {nombre > 0 && (
+        <span
+          aria-hidden
+          className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-erreur px-0.75 text-ewg-xs font-bold leading-none text-white"
+        >
+          {nombre > 9 ? "9+" : nombre}
+        </span>
+      )}
+    </LienAvant>
+  );
+}
+
+/** Compteur de notifications non lues (`/notifications/count`), relu au retour sur l'appli. */
+function useNonLues(actif: boolean): number {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!actif) return;
+    const lire = () =>
+      apiFetch("/notifications/count", { cache: "no-store" })
+        .then(async (r) => (r.ok ? setN(lireNombre(lireObjet(await r.json()).unread_count)) : undefined))
+        .catch(() => undefined);
+    void lire();
+    const auRetour = () => document.visibilityState === "visible" && void lire();
+    document.addEventListener("visibilitychange", auRetour);
+    return () => document.removeEventListener("visibilitychange", auRetour);
+  }, [actif]);
+  return actif ? n : 0;
 }

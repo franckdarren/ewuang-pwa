@@ -2,6 +2,11 @@ import type { Article, Variation } from "@/lib/catalogue/types";
 
 const FCFA = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 
+/** « 20 000 » — nombre seul, quand l'unité est posée à part. */
+export function formatNombre(n: number): string {
+  return FCFA.format(Math.round(n));
+}
+
 /** « 20 000 FCFA ». Espaces insécables : le montant ne se coupe jamais en fin de ligne. */
 export function formatFcfa(montant: number): string {
   return `${FCFA.format(Math.round(montant))} FCFA`;

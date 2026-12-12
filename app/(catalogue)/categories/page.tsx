@@ -1,57 +1,37 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { connection } from "next/server";
 import { Suspense } from "react";
-import { categories } from "@/lib/catalogue/serveur";
+import { BarreTitre, ContenuOnglet } from "@/components/coquille/Ecran";
+import { GrilleSquelette } from "@/components/catalogue/Rangees";
+import { numeroPage } from "@/lib/catalogue/pagination";
+import { pageArticles } from "@/lib/catalogue/serveur";
+import { GrillePaginee } from "@/components/catalogue/Rangees";
+import { PucesCategories } from "./PucesCategories";
 
 export const metadata: Metadata = { title: "Catégories" };
 
-export default function PageCategories() {
+/**
+ * Onglet « Catégories » d'ewg (`categoriespage.dart`) : titre « Articles par
+ * catégorie », puces de catégories (« Tous » actif ici), grille d'articles.
+ */
+export default function PageCategories(props: PageProps<"/categories">) {
   return (
-    <>
-      <h1 className="mb-4 text-xl font-bold text-primaire">Catégories</h1>
-      <Suspense fallback={<ListeSquelette />}>
-        <Liste />
-      </Suspense>
-    </>
+      <>
+      <BarreTitre titre="Articles par catégorie" />
+      <ContenuOnglet>
+        <Suspense fallback={<div className="h-[72px]" />}>
+          <PucesCategories actif={null} />
+        </Suspense>
+        <div className="mt-3">
+          <Suspense fallback={<GrilleSquelette />}>
+            <Tous searchParams={props.searchParams} />
+          </Suspense>
+        </div>
+      </ContenuOnglet>
+      </>
   );
 }
 
-function ListeSquelette() {
-  return (
-    <ul className="grid grid-cols-2 gap-3" aria-busy="true">
-      {Array.from({ length: 6 }, (_, i) => (
-        <li key={i} className="h-20 animate-pulse rounded-2xl bg-surface motion-reduce:animate-none" />
-      ))}
-    </ul>
-  );
-}
-
-async function Liste() {
-  await connection();
-  const liste = await categories();
-  if (liste.length === 0) {
-    return (
-      <p className="rounded-2xl bg-surface px-4 py-10 text-center text-sm text-texte-secondaire">
-        Les catégories sont momentanément indisponibles.
-      </p>
-    );
-  }
-  return (
-    <ul className="grid grid-cols-2 gap-3">
-      {liste.map((c, i) => (
-        <li key={c.id}>
-          <Link
-            href={`/categories/${c.id}`}
-            className={`flex h-20 items-end rounded-2xl p-3 text-sm font-semibold leading-tight ring-1 ring-bordure transition-transform active:scale-[0.98] ${
-              // Alternance des deux couleurs d'Ewuang plutôt qu'une grille uniforme.
-              i % 3 === 0 ? "bg-primaire text-white" : "bg-surface text-primaire"
-            }`}
-          >
-            {c.nom}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
+async function Tous({ searchParams }: { searchParams: PageProps<"/categories">["searchParams"] }) {
+  const page = numeroPage((await searchParams).page);
+  return <GrillePaginee donnees={await pageArticles(page)} urlPage={(p) => `/categories?page=${p}`} titreVide="Aucun article" />;
 }

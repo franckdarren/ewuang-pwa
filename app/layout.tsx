@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import { EnregistrementSW } from "@/components/pwa/EnregistrementSW";
 import { AideInstallation } from "@/components/pwa/AideInstallation";
 import { FournisseurSession } from "@/components/session/FournisseurSession";
+import { ZoneToast } from "@/components/ui/Toast";
 import "./globals.css";
 
 // Police d'ewg (GoogleFonts.poppins). Auto-hébergée par next/font : aucun appel
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <FournisseurSession>{children}</FournisseurSession>
         <AideInstallation />
+        <ZoneToast />
         <EnregistrementSW />
       </body>
     </html>

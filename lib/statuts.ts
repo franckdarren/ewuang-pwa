@@ -1,3 +1,5 @@
+import type { NomIcone } from "@/components/ui/Icone";
+
 /**
  * Table unique statut → couleur, miroir de `statutVisuel` (ewuang_core,
  * `utils/statuts.dart`) : mêmes familles, mêmes teintes lisibles (AA sur blanc),
@@ -48,6 +50,45 @@ export function classesStatut(statut: string): string {
       return "text-erreur bg-erreur/10";
     default:
       return "text-texte-secondaire bg-surface";
+  }
+}
+
+/** Pictogramme du statut, miroir de `statutVisuel(...).icone` d'ewg. */
+export function iconeStatut(statut: string): NomIcone {
+  switch (normaliser(statut)) {
+    case "en attente":
+    case "en attente de traitement":
+    case "en attente reponse vendeur":
+      return "schedule_rounded";
+    case "en preparation":
+      return "inventory_2_outlined";
+    case "prete pour livraison":
+    case "prete pour retrait":
+      return "check_circle_outline_rounded";
+    case "en cours":
+    case "en cours de livraison":
+    case "en traitement":
+      return "local_shipping_rounded";
+    case "colis recupere":
+      return "inventory_2_rounded";
+    case "livree":
+    case "terminee":
+      return "done_all_rounded";
+    case "resolue":
+      return "task_alt_rounded";
+    case "remboursee":
+      return "payments_outlined";
+    case "annulee":
+    case "rejetee":
+      return "cancel_rounded";
+    case "reportee":
+      return "event_repeat_rounded";
+    case "retour expediteur":
+      return "assignment_return_outlined";
+    case "retournee":
+      return "assignment_return_rounded";
+    default:
+      return "info_outline_rounded";
   }
 }
 

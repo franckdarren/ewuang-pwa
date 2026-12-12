@@ -1,19 +1,32 @@
 @import "tailwindcss";
 
-/* Couleurs d'ewg (ewuang_core/lib/utils/colors.dart). */
+/*
+ * Charte d'ewg, transposée à l'identique :
+ * - couleurs : ewuang_core/lib/utils/colors.dart
+ * - thème : ewuang_core/lib/utils/app_theme.dart
+ * - typographie : ewuang_core/lib/utils/typography.dart (échelle fermée de 9 crans)
+ * - fond : AppBackground (dégradé), FormBackground
+ * - animations : components/fondu.dart, bottomNavBar.dart, shimmer_animation
+ */
 :root {
-  --primaire: #183356;
-  --secondaire: #83cbcc;
-  /* secondaryTextColor d'ewg : turquoise lisible sur blanc (le #83cbcc ne l'est pas). */
-  --secondaire-fonce: #0a7272;
-  --tertiaire: #f6e824;
-  --erreur: #b00020;
-  --succes: #2e7d32;
-  --fond: #ffffff;
-  --surface: #f5f6fa;
-  --bordure: #e4e7eb;
-  --texte: #1a1a1a;
-  --texte-secondaire: #5c5c5c;
+  --primaire: #183356; /* primaryColor */
+  --secondaire: #83cbcc; /* secondaryColor */
+  --secondaire-fonce: #0a7272; /* secondaryTextColor — turquoise lisible sur blanc */
+  --tertiaire: #f6e824; /* tertiaryColor */
+  --erreur: #b00020; /* qua */
+  --succes: #2e7d32; /* successColor */
+  --attention: #8a5300; /* warningColor */
+  --fond: #ffffff; /* backgroundBlanc */
+  --surface: #f5f6fa; /* surfaceMuted */
+  --bordure: #e4e7eb; /* borderMuted */
+  --champ: #f7f8fa; /* inputDecorationTheme.fillColor */
+  --texte: #183356; /* onSurface = primaryColor dans le thème d'ewg */
+  --texte-secondaire: #5c5c5c; /* textSecondaryColor */
+  --texte-tertiaire: #767676; /* textTertiaryColor */
+  --etoile: #e6a817; /* starColor — remplissage seulement, jamais du texte */
+
+  /* Ombres de Card (elevation 3–4, shadowColor primaire 12–15 %). */
+  --ombre-carte: 0 2px 6px rgb(24 51 86 / 0.12), 0 1px 2px rgb(24 51 86 / 0.08);
 }
 
 @theme inline {
@@ -23,12 +36,78 @@
   --color-tertiaire: var(--tertiaire);
   --color-erreur: var(--erreur);
   --color-succes: var(--succes);
+  --color-attention: var(--attention);
   --color-fond: var(--fond);
   --color-surface: var(--surface);
   --color-bordure: var(--bordure);
+  --color-champ: var(--champ);
   --color-texte: var(--texte);
   --color-texte-secondaire: var(--texte-secondaire);
+  --color-texte-tertiaire: var(--texte-tertiaire);
+  --color-etoile: var(--etoile);
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --shadow-carte: var(--ombre-carte);
+
+  /* AppFontSize : xs 11 · sm 12 · md 13 · base 14 · lg 16 · xl 18 · xxl 20 · xxxl 24 · display 32 */
+  --text-ewg-xs: 11px;
+  --text-ewg-sm: 12px;
+  --text-ewg-md: 13px;
+  --text-ewg-base: 14px;
+  --text-ewg-lg: 16px;
+  --text-ewg-xl: 18px;
+  --text-ewg-xxl: 20px;
+  --text-ewg-xxxl: 24px;
+  --text-ewg-display: 32px;
+}
+
+/* Rôles typographiques d'AppTypography (sans couleur : elle vient du site d'appel). */
+@utility titre-ecran {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+@utility titre-page {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+}
+@utility titre-section {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+}
+@utility prix-heros {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+@utility prix-carte {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+@utility prix-barre {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+  text-decoration: line-through;
+}
+@utility prix-total {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+@utility texte-bouton {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
 }
 
 html {
@@ -37,7 +116,9 @@ html {
 }
 
 body {
-  background: var(--fond);
+  /* AppBackground : le fond de 29 écrans d'ewg. */
+  background: linear-gradient(to bottom, #f0fafa, #e8f6f6, #fffde8) fixed;
+  background-color: #f0fafa;
   color: var(--texte);
   font-family: var(--font-sans);
   /* Zones de sécurité iOS : gérées par chaque coquille (en-tête collant, barre
@@ -47,4 +128,224 @@ body {
   padding-right: env(safe-area-inset-right);
   /* Pas de « rebond » qui révèle le fond derrière l'appli. */
   overscroll-behavior-y: none;
+}
+
+/* FormBackground : blanc vers turquoise à 5 %, sous les formulaires. */
+.fond-formulaire {
+  background: linear-gradient(to bottom, #ffffff, rgb(131 203 204 / 0.05));
+}
+
+/* ── Animations d'ewg ─────────────────────────────────────────────────────── */
+
+/* EntreeCarte : fondu + montée de 3 %, 220 ms, cascade de 40 ms (8 premières). */
+@keyframes ewg-entree-carte {
+  from {
+    opacity: 0;
+    transform: translateY(3%);
+  }
+}
+.entree-carte {
+  animation: ewg-entree-carte 220ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+  animation-delay: calc(min(var(--rang, 0), 7) * 40ms);
+}
+
+/* FonduDePhase : bascule squelette → contenu, 250 ms easeOut. */
+@keyframes ewg-fondu {
+  from {
+    opacity: 0;
+  }
+}
+.fondu-phase {
+  animation: ewg-fondu 250ms ease-out both;
+}
+
+/* Shimmer (shimmer_animation) : reflet qui balaye, 2 s + 500 ms de pause. */
+@keyframes ewg-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  80%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.6) 50%, transparent 80%);
+  animation: ewg-shimmer 2.5s ease-in-out infinite;
+}
+
+/* _RebondBadge : 0/1 → 1,35 (easeOut, 55 %) → 1 (easeIn, 45 %), 260 ms. */
+@keyframes ewg-rebond {
+  0% {
+    transform: scale(var(--rebond-depart, 1));
+  }
+  55% {
+    transform: scale(1.35);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.rebond {
+  animation: ewg-rebond 260ms ease-out both;
+}
+
+/* ModernBottomNavigation : icône active ×1,1 avec Curves.elasticOut, 200 ms. */
+@keyframes ewg-elastique {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.14);
+  }
+  65% {
+    transform: scale(1.07);
+  }
+  85% {
+    transform: scale(1.11);
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}
+.icone-elastique {
+  animation: ewg-elastique 200ms linear both;
+}
+
+/* SpinKitPulse : le disque grandit de 0 à 1 en s'effaçant, 1 s en boucle. */
+@keyframes ewg-pulse {
+  from {
+    transform: scale(0);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.spin-pulse {
+  animation: ewg-pulse 1s ease-in-out infinite;
+}
+
+/* SpinKitThreeBounce : trois points qui gonflent tour à tour, 1,4 s. */
+@keyframes ewg-trois-rebonds {
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+.spin-rebond {
+  animation: ewg-trois-rebonds 1.4s ease-in-out infinite both;
+}
+
+/* Paiement en cours : le cercle respire, ×0,92 ↔ ×1, 1,2 s aller-retour. */
+@keyframes ewg-respiration {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.respiration {
+  animation: ewg-respiration 1.2s ease-in-out infinite alternate;
+}
+
+/* showModalBottomSheet : la feuille monte depuis le bas, le voile s'assombrit. */
+@keyframes ewg-feuille {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes ewg-voile {
+  from {
+    opacity: 0;
+  }
+}
+dialog.feuille-bas[open] {
+  animation: ewg-feuille 250ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+dialog.feuille-bas[open]::backdrop {
+  animation: ewg-voile 250ms ease-out both;
+}
+
+/* Transitions entre écrans (components/animations/Glissement.tsx) : glissement
+   de type Cupertino, comme le PageTransitionsTheme iOS d'ewg. La racine ne
+   s'anime pas : seul le contenu des pages glisse, onglets et en-têtes fixes
+   compris dans la page qui part ou arrive. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+@keyframes ewg-depuis-droite {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes ewg-vers-droite {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes ewg-recul {
+  to {
+    transform: translateX(-30%);
+    filter: brightness(0.92);
+  }
+}
+@keyframes ewg-retour-recul {
+  from {
+    transform: translateX(-30%);
+    filter: brightness(0.92);
+  }
+}
+/* Courbe proche de Curves.fastLinearToSlowEaseIn utilisée par Cupertino. */
+::view-transition-new(.avant-entree) {
+  animation: ewg-depuis-droite 400ms cubic-bezier(0.18, 1, 0.04, 1) both;
+}
+::view-transition-old(.avant-sortie) {
+  animation: ewg-recul 400ms cubic-bezier(0.18, 1, 0.04, 1) both;
+}
+::view-transition-old(.retour-sortie) {
+  animation: ewg-vers-droite 350ms cubic-bezier(0.18, 1, 0.04, 1) both;
+}
+::view-transition-new(.retour-entree) {
+  animation: ewg-retour-recul 350ms cubic-bezier(0.18, 1, 0.04, 1) both;
+}
+/* La page qui glisse passe toujours au-dessus de celle qui recule. */
+::view-transition-group(.avant-entree),
+::view-transition-group(.retour-sortie) {
+  z-index: 2;
+}
+::view-transition-group(.avant-entree) {
+  filter: drop-shadow(-6px 0 16px rgb(0 0 0 / 0.12));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entree-carte,
+  .fondu-phase,
+  .rebond,
+  .icone-elastique,
+  .shimmer::after,
+  .spin-pulse,
+  .spin-rebond,
+  .respiration,
+  dialog.feuille-bas[open],
+  dialog.feuille-bas[open]::backdrop,
+  ::view-transition-new(*),
+  ::view-transition-old(*) {
+    animation: none !important;
+  }
 }

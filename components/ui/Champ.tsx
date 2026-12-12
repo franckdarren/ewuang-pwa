@@ -1,58 +1,75 @@
 "use client";
 
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { Icone, type NomIcone } from "@/components/ui/Icone";
+
+/**
+ * Les trois habillages de champ d'ewg :
+ * - `theme` (défaut, `inputDecorationTheme`) : fond #F7F8FA, arrondi 14, bord primaire 10 % ;
+ * - `auth` (connexion / inscription) : fond #F9FAFB, arrondi 16, bord gris 1,2 px ;
+ * - `commande` (formulaire de commande) : fond blanc, arrondi 12, bord primaire 15 %, icône turquoise.
+ * Au focus : bord turquoise 2 px dans les trois cas.
+ */
+export type Apparence = "theme" | "auth" | "commande";
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "id"> & {
   libelle: string;
   erreur?: string | null;
   aide?: ReactNode;
+  /** Icône de préfixe, comme `prefixIcon` dans les formulaires d'ewg. */
+  icone?: NomIcone;
+  apparence?: Apparence;
 };
 
-const CLASSES_INPUT =
-  "h-12 w-full rounded-xl border bg-white px-4 text-base text-texte placeholder:text-texte-secondaire/60 focus:outline-none focus:ring-2 focus:ring-primaire/40";
+const HABILLAGES: Record<Apparence, { champ: string; bord: string; icone: string }> = {
+  theme: { champ: "rounded-[14px] bg-[#f7f8fa]", bord: "border border-primaire/10", icone: "text-texte-tertiaire" },
+  auth: { champ: "rounded-2xl bg-[#f9fafb]", bord: "border-[1.2px] border-gray-300", icone: "text-texte-tertiaire" },
+  commande: { champ: "rounded-xl bg-white", bord: "border border-primaire/15", icone: "text-secondaire" },
+};
 
-/** Champ libellé. `text-base` (16 px) : en dessous, Safari iOS zoome au focus. */
-export function Champ({ libelle, erreur, aide, className = "", ...rest }: Props) {
+/**
+ * Champ des formulaires d'ewg (`login_form.dart` / `signup_form.dart`) :
+ * libellé dans le champ qui remonte sur la bordure au focus (étiquette
+ * flottante Material), indication (`placeholder`) visible seulement au focus,
+ * arrondi 16, fond #F9FAFB, bord gris 1,2 px → turquoise 2 px au focus, icône
+ * de préfixe grise → turquoise.
+ *
+ * Texte à 16 px dans le champ : en dessous, Safari iOS zoome au focus (ewg
+ * affiche 14 ; c'est le seul écart, imposé par le navigateur).
+ */
+export function Champ({ libelle, erreur, aide, icone, apparence = "theme", className = "", placeholder, ...rest }: Props) {
   const id = useId();
-  const idMessage = `${id}-message`;
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-texte">
-        {libelle}
-      </label>
-      <input
-        id={id}
-        aria-invalid={erreur ? true : undefined}
-        aria-describedby={erreur || aide ? idMessage : undefined}
-        className={`${CLASSES_INPUT} ${erreur ? "border-erreur" : "border-bordure"}`}
-        {...rest}
-      />
-      {(erreur || aide) && (
-        <p id={idMessage} className={`mt-1.5 text-sm ${erreur ? "text-erreur" : "text-texte-secondaire"}`}>
-          {erreur ?? aide}
-        </p>
-      )}
+      <Cadre id={id} libelle={libelle} icone={icone} erreur={!!erreur} apparence={apparence}>
+        <input
+          id={id}
+          placeholder={placeholder ?? " "}
+          aria-invalid={erreur ? true : undefined}
+          aria-describedby={erreur || aide ? `${id}-message` : undefined}
+          className={classesInput(!!icone, !!erreur, apparence)}
+          {...rest}
+        />
+      </Cadre>
+      <Message id={id} erreur={erreur} aide={aide} />
     </div>
   );
 }
 
-/** Champ mot de passe avec bouton afficher / masquer (toujours présent, comme dans ewg). */
-export function ChampMotDePasse({ libelle, erreur, aide, className = "", ...rest }: Omit<Props, "type">) {
+/** Mot de passe : même champ, cadenas, œil afficher / masquer (toujours présent). */
+export function ChampMotDePasse({ libelle, erreur, aide, className = "", placeholder, icone = "lock_outline_rounded", apparence = "theme", ...rest }: Omit<Props, "type">) {
   const id = useId();
-  const idMessage = `${id}-message`;
   const [visible, setVisible] = useState(false);
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-texte">
-        {libelle}
-      </label>
-      <div className="relative">
+      <Cadre id={id} libelle={libelle} icone={icone} erreur={!!erreur} apparence={apparence}>
         <input
           id={id}
           type={visible ? "text" : "password"}
+          placeholder={placeholder ?? " "}
           aria-invalid={erreur ? true : undefined}
-          aria-describedby={erreur || aide ? idMessage : undefined}
-          className={`${CLASSES_INPUT} pr-12 ${erreur ? "border-erreur" : "border-bordure"}`}
+          aria-describedby={erreur || aide ? `${id}-message` : undefined}
+          className={`${classesInput(true, !!erreur, apparence)} pr-12`}
           {...rest}
         />
         <button
@@ -60,20 +77,58 @@ export function ChampMotDePasse({ libelle, erreur, aide, className = "", ...rest
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-texte-secondaire hover:text-primaire focus-visible:outline-2 focus-visible:outline-primaire"
+          className="absolute inset-y-0 right-1 flex w-11 items-center justify-center text-texte-secondaire"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-            <circle cx="12" cy="12" r="3" />
-            {visible && <path d="M3 3l18 18" />}
-          </svg>
+          <Icone nom={visible ? "visibility_off_rounded" : "visibility_rounded"} taille={20} />
         </button>
-      </div>
-      {(erreur || aide) && (
-        <p id={idMessage} className={`mt-1.5 text-sm ${erreur ? "text-erreur" : "text-texte-secondaire"}`}>
-          {erreur ?? aide}
-        </p>
-      )}
+      </Cadre>
+      <Message id={id} erreur={erreur} aide={aide} />
     </div>
+  );
+}
+
+function classesInput(avecIcone: boolean, enErreur: boolean, apparence: Apparence): string {
+  const h = HABILLAGES[apparence];
+  return [
+    "peer h-14 w-full pr-4 text-base font-medium text-primaire outline-none transition-colors",
+    h.champ,
+    avecIcone ? "pl-12" : "pl-4",
+    enErreur ? "border-[1.2px] border-erreur" : `${h.bord} focus:border-2 focus:border-secondaire`,
+    // L'indication n'apparaît qu'une fois le libellé remonté.
+    "placeholder:text-transparent focus:placeholder:text-texte-tertiaire placeholder:font-normal",
+  ].join(" ");
+}
+
+function Cadre({ id, libelle, icone, erreur, apparence, children }: { id: string; libelle: string; icone?: NomIcone; erreur: boolean; apparence: Apparence; children: ReactNode }) {
+  return (
+    <div className="relative">
+      {children}
+      {icone && (
+        <span
+          className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 transition-colors ${
+            erreur ? "text-erreur" : `${HABILLAGES[apparence].icone} peer-focus:text-secondaire`
+          }`}
+        >
+          <Icone nom={icone} taille={20} />
+        </span>
+      )}
+      <label
+        htmlFor={id}
+        className={`pointer-events-none absolute top-1/2 origin-left -translate-y-1/2 rounded px-1 text-ewg-base font-medium transition-all duration-150 ${
+          icone ? "left-11" : "left-3"
+        } ${erreur ? "text-erreur" : "text-texte-tertiaire peer-focus:text-secondaire"} peer-focus:top-0 peer-focus:left-3 peer-focus:bg-white peer-focus:text-ewg-sm peer-not-placeholder-shown:top-0 peer-not-placeholder-shown:left-3 peer-not-placeholder-shown:bg-white peer-not-placeholder-shown:text-ewg-sm`}
+      >
+        {libelle}
+      </label>
+    </div>
+  );
+}
+
+function Message({ id, erreur, aide }: { id: string; erreur?: string | null; aide?: ReactNode }) {
+  if (!erreur && !aide) return null;
+  return (
+    <p id={`${id}-message`} className={`mt-1.5 px-3 text-ewg-sm ${erreur ? "text-erreur" : "text-texte-secondaire"}`}>
+      {erreur ?? aide}
+    </p>
   );
 }

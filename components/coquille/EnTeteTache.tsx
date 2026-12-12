@@ -1,25 +1,34 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
+import { LienRetour } from "@/components/animations/Glissement";
+import { Icone } from "@/components/ui/Icone";
 
-type Props = { titre: string; retour: string; libelleRetour?: string };
+type Props = { titre: string; retour: string; libelleRetour?: string; actions?: ReactNode; sousTitre?: string; avant?: ReactNode };
 
-/** En-tête des écrans de tâche (panier, commande, paiement) : retour + titre. */
-export function EnTeteTache({ titre, retour, libelleRetour = "Retour" }: Props) {
+/**
+ * `EwuangAppBar` d'ewg, la barre des sous-pages (panier, commandes, favoris,
+ * messages, recherche, paiement…) : fond bleu primaire, dégradé diagonal
+ * primaire → primaire 90 % → turquoise 10 %, flèche de retour et titre blancs
+ * (20/700), 56 px. Le retour joue le glissement inverse.
+ */
+export function EnTeteTache({ titre, retour, libelleRetour = "Retour", actions, sousTitre, avant }: Props) {
   return (
     <header
       className="sticky top-0 z-40 bg-primaire text-white"
-      style={{ paddingTop: "env(safe-area-inset-top)" }}
+      style={{
+        paddingTop: "env(safe-area-inset-top)",
+        backgroundImage: "linear-gradient(to bottom right, #183356, rgb(24 51 86 / 0.9), rgb(131 203 204 / 0.1))",
+      }}
     >
-      <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-2">
-        <Link
-          href={retour}
-          aria-label={libelleRetour}
-          className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </Link>
-        <h1 className="text-lg font-semibold">{titre}</h1>
+      <div className="mx-auto flex h-14 max-w-3xl items-center gap-1 px-1">
+        <LienRetour href={retour} aria-label={libelleRetour} className="flex h-12 w-12 items-center justify-center rounded-full hover:bg-white/10">
+          <Icone nom="arrow_back_rounded" taille={24} />
+        </LienRetour>
+        {avant}
+        <div className="min-w-0 flex-1 pl-1">
+          <h1 className="titre-page truncate">{titre}</h1>
+          {sousTitre && <p className="truncate text-ewg-sm font-medium text-white/75">{sousTitre}</p>}
+        </div>
+        {actions}
       </div>
     </header>
   );

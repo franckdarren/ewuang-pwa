@@ -2,145 +2,160 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
+import { Icone, type NomIcone } from "@/components/ui/Icone";
+import { useEstHydrate } from "@/lib/useEstHydrate";
+import { nombreArticles, usePanierStore } from "@/stores/panierStore";
 
-type Onglet = { href: string; libelle: string; icone: ReactNode; actif: (p: string) => boolean };
+/**
+ * Barres d'onglets d'ewg, à l'identique :
+ * - client (`ClientMainLayout._buildBarre`) : barre blanche, ombre vers le
+ *   haut, onglet actif en dégradé turquoise bordé, icône turquoise foncé,
+ *   compteur du panier sur « Boutique » qui rebondit (`_RebondBadge`) ;
+ * - boutique (`ModernBottomNavigation`) : pilule bleu marine flottante, onglet
+ *   actif teinté, icône dans une pastille translucide qui grossit avec un
+ *   rebond élastique.
+ * Changement d'onglet instantané, comme la coquille ewg.
+ */
 
-/** Les 4 onglets de la coquille client d'ewg : Accueil, Articles, Catégories, Profil. */
+type Onglet = { href: string; libelle: string; icone: NomIcone; iconeActive: NomIcone; actif: (p: string) => boolean; panier?: boolean };
+
 const ONGLETS_CLIENT: Onglet[] = [
-  {
-    href: "/",
-    libelle: "Accueil",
-    actif: (p) => p === "/",
-    icone: <path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" />,
-  },
+  { href: "/", libelle: "Accueil", icone: "home_outlined", iconeActive: "home_rounded", actif: (p) => p === "/" },
   {
     href: "/articles",
-    libelle: "Articles",
+    libelle: "Boutique",
+    icone: "shopping_bag_outlined",
+    iconeActive: "shopping_bag_rounded",
     actif: (p) => p.startsWith("/articles") || p.startsWith("/article/") || p.startsWith("/recherche"),
-    icone: (
-      <>
-        <rect x="3" y="3" width="7" height="7" rx="1.5" />
-        <rect x="14" y="3" width="7" height="7" rx="1.5" />
-        <rect x="3" y="14" width="7" height="7" rx="1.5" />
-        <rect x="14" y="14" width="7" height="7" rx="1.5" />
-      </>
-    ),
+    panier: true,
   },
-  {
-    href: "/categories",
-    libelle: "Catégories",
-    actif: (p) => p.startsWith("/categories"),
-    icone: <path d="M4 6h16M4 12h16M4 18h10" />,
-  },
-  {
-    href: "/profil",
-    libelle: "Profil",
-    actif: (p) => p.startsWith("/profil"),
-    icone: (
-      <>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
-      </>
-    ),
-  },
+  { href: "/categories", libelle: "Catégories", icone: "apps_outlined", iconeActive: "apps_rounded", actif: (p) => p.startsWith("/categories") },
+  { href: "/profil", libelle: "Profil", icone: "account_circle_outlined", iconeActive: "account_circle_rounded", actif: (p) => p.startsWith("/profil") },
 ];
 
-/** Espace Boutique : tableau de bord, commandes reçues, stocks, le reste. */
 const ONGLETS_BOUTIQUE: Onglet[] = [
-  {
-    href: "/boutique",
-    libelle: "Accueil",
-    actif: (p) => p === "/boutique",
-    icone: <path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" />,
-  },
+  { href: "/boutique", libelle: "Accueil", icone: "home_outlined", iconeActive: "home", actif: (p) => p === "/boutique" },
   {
     href: "/boutique/commandes",
     libelle: "Commandes",
+    icone: "receipt_long_outlined",
+    iconeActive: "receipt_long",
     actif: (p) => p.startsWith("/boutique/commandes"),
-    icone: (
-      <>
-        <path d="M6 3h12l1 4H5z" />
-        <path d="M5 7h14v12a2 2 0 01-2 2H7a2 2 0 01-2-2z" />
-        <path d="M9 11h6" />
-      </>
-    ),
   },
-  {
-    href: "/boutique/stocks",
-    libelle: "Stocks",
-    actif: (p) => p.startsWith("/boutique/stocks"),
-    icone: <path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10" />,
-  },
+  { href: "/boutique/stocks", libelle: "Stocks", icone: "inventory_2_outlined", iconeActive: "inventory_2", actif: (p) => p.startsWith("/boutique/stocks") },
   {
     href: "/boutique/plus",
-    libelle: "Plus",
+    libelle: "Boutique",
+    icone: "store_outlined",
+    iconeActive: "store",
     // Tout le reste de l'espace : articles, gains, statistiques, avis, membres…
-    actif: (p) =>
-      p.startsWith("/boutique/") && !p.startsWith("/boutique/commandes") && !p.startsWith("/boutique/stocks"),
-    icone: (
-      <>
-        <circle cx="5" cy="12" r="1.5" />
-        <circle cx="12" cy="12" r="1.5" />
-        <circle cx="19" cy="12" r="1.5" />
-      </>
-    ),
+    actif: (p) => p.startsWith("/boutique/") && !p.startsWith("/boutique/commandes") && !p.startsWith("/boutique/stocks"),
   },
 ];
 
-const ESPACES = { client: ONGLETS_CLIENT, boutique: ONGLETS_BOUTIQUE } as const;
-type Espace = keyof typeof ESPACES;
+type Espace = "client" | "boutique";
 
-/**
- * Le chemin courant n'est connu qu'à la requête sur les routes dynamiques
- * (`/article/[id]`…) : la barre est prérendue sans onglet actif, puis la
- * version qui lit le chemin la remplace aussitôt.
- */
 export function BarreOnglets({ espace = "client" }: { espace?: Espace }) {
+  const Barre = espace === "client" ? BarreClient : BarreBoutique;
   return (
-    <Suspense fallback={<Barre chemin="" onglets={ESPACES[espace]} />}>
-      <BarreActive onglets={ESPACES[espace]} />
+    <Suspense fallback={<Barre chemin="" />}>
+      <BarreActive espace={espace} />
     </Suspense>
   );
 }
 
-function BarreActive({ onglets }: { onglets: Onglet[] }) {
-  return <Barre chemin={usePathname()} onglets={onglets} />;
+function BarreActive({ espace }: { espace: Espace }) {
+  const chemin = usePathname();
+  return espace === "client" ? <BarreClient chemin={chemin} /> : <BarreBoutique chemin={chemin} />;
 }
 
-function Barre({ chemin, onglets }: { chemin: string; onglets: Onglet[] }) {
+/* ── Client ──────────────────────────────────────────────────────────────── */
+
+function BarreClient({ chemin }: { chemin: string }) {
+  const hydrate = useEstHydrate();
+  const articles = usePanierStore((s) => nombreArticles(s.lignes));
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-bordure bg-white/95 backdrop-blur"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      className="fixed inset-x-0 bottom-0 z-40 bg-white shadow-[0_-8px_25px_rgb(24_51_86/0.15)]"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)", viewTransitionName: "barre-onglets" }}
     >
-      <ul className="mx-auto grid max-w-3xl grid-cols-4">
-        {onglets.map((o) => {
+      <ul className="mx-auto flex min-h-[65px] max-w-3xl px-1 py-2">
+        {ONGLETS_CLIENT.map((o) => {
           const actif = o.actif(chemin);
+          const compte = o.panier && hydrate ? articles : 0;
           return (
-            <li key={o.href}>
+            <li key={o.href} className="flex flex-1 justify-center">
               <Link
                 href={o.href}
                 aria-current={actif ? "page" : undefined}
-                className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primaire ${
-                  actif ? "text-primaire" : "text-texte-secondaire hover:text-primaire"
+                aria-label={compte > 0 ? `${o.libelle}, ${compte} articles` : o.libelle}
+                className={`mx-px flex w-full min-w-[60px] max-w-[90px] flex-col items-center justify-center rounded-xl border px-0.5 py-1 ${
+                  actif ? "border-secondaire/30 bg-linear-to-b from-secondaire/20 to-secondaire/10" : "border-transparent"
                 }`}
               >
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill={actif ? "currentColor" : "none"}
-                  fillOpacity={actif ? 0.12 : 0}
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                  aria-hidden
+                <span className={`relative p-1 ${actif ? "text-secondaire-fonce" : "text-primaire/50"}`}>
+                  <Icone nom={actif ? o.iconeActive : o.icone} taille={22} />
+                  {compte > 0 && <PastilleRebond nombre={compte} />}
+                </span>
+                <span className={`mt-0.5 tracking-[0.1px] ${actif ? "text-[10px] font-bold text-secondaire-fonce" : "text-[9px] font-medium text-primaire/50"}`}>
+                  {o.libelle}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/**
+ * `_RebondBadge` : la pastille rejoue son rebond (1 → 1,35 → 1) à chaque
+ * changement du compteur — la clé suit le nombre, donc l'élément est recréé.
+ */
+function PastilleRebond({ nombre }: { nombre: number }) {
+  return (
+    <span
+      key={nombre}
+      aria-hidden
+      className="rebond absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-lg bg-erreur px-0.75 text-ewg-xs font-bold leading-none text-white"
+    >
+      {nombre > 9 ? "9+" : nombre}
+    </span>
+  );
+}
+
+/* ── Boutique ────────────────────────────────────────────────────────────── */
+
+function BarreBoutique({ chemin }: { chemin: string }) {
+  return (
+    <nav
+      aria-label="Navigation de la boutique"
+      className="fixed inset-x-0 bottom-0 z-40 px-4"
+      style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)", viewTransitionName: "barre-onglets" }}
+    >
+      <ul className="mx-auto flex h-20 max-w-3xl overflow-hidden rounded-[25px] bg-primaire shadow-[0_10px_20px_rgb(24_51_86/0.3),0_5px_10px_rgb(0_0_0/0.1)]">
+        {ONGLETS_BOUTIQUE.map((o) => {
+          const actif = o.actif(chemin);
+          return (
+            <li key={o.href} className="flex-1">
+              <Link
+                href={o.href}
+                aria-current={actif ? "page" : undefined}
+                className={`flex h-full flex-col items-center justify-center ${actif ? "bg-secondaire/20" : ""}`}
+              >
+                <span
+                  className={`rounded-2xl border ${actif ? "border-white/20 bg-white/15 p-3" : "border-transparent p-2"} ${actif ? "text-white" : "text-white/60"}`}
                 >
-                  {o.icone}
-                </svg>
-                {o.libelle}
+                  <span key={actif ? "actif" : "repos"} className={`block ${actif ? "icone-elastique" : ""}`}>
+                    <Icone nom={actif ? o.iconeActive : o.icone} taille={actif ? 26 : 24} />
+                  </span>
+                </span>
+                <span className={`mt-1 transition-all duration-200 ${actif ? "text-ewg-sm font-semibold text-white" : "text-ewg-xs font-medium text-white/60"}`}>
+                  {o.libelle}
+                </span>
               </Link>
             </li>
           );

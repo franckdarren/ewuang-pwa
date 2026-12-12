@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
+import { BoutonRetourAuth, TitreAuth } from "@/components/auth/TitreAuth";
 import { FormulaireInscription } from "./FormulaireInscription";
 
 export const metadata: Metadata = { title: "Créer un compte" };
 
+/** `RegisterScreen` d'ewg : bouton retour rond, titre « Créer votre / compte ». */
 export default function PageInscription() {
   return (
     <>
-      <h1 className="text-2xl font-bold text-primaire">Créer un compte</h1>
-      <p className="mt-1 text-sm text-texte-secondaire">Achetez, ou ouvrez votre boutique sur Ewuang.</p>
-      <FormulaireInscription />
+      <div className="h-5" />
+      <BoutonRetourAuth href="/login" />
+      <div className="mt-6">
+        <TitreAuth ligne1="Créer votre" ligne2="compte" accroche="Rejoignez la communauté Ewuang dès maintenant." />
+      </div>
+      <div className="mt-8">
+        <FormulaireInscription />
+      </div>
     </>
   );
 }

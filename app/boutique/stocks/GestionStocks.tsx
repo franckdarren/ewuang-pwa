@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ListeChargement, ListeErreur, ListeVide } from "@/components/ui/EtatsListe";
-import { imageArticle } from "@/components/catalogue/CarteArticle";
+import { imageArticle } from "@/lib/catalogue/images";
 import { apiEnvoyer } from "@/lib/apiFetch";
 import { lireArticles, type Article } from "@/lib/catalogue/types";
 import { libelleVariation } from "@/lib/format";

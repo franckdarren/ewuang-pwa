@@ -11,6 +11,10 @@ export interface Reclamation {
   reponseVendeur: string | null;
   numeroCommande: string;
   creeLe: string;
+  /** Dernière évolution du dossier (prise en charge, clôture). */
+  misAJour: string;
+  /** Dossier soldé par un remboursement. */
+  remboursementId: string | null;
 }
 
 export function lireReclamations(v: unknown): Reclamation[] {
@@ -27,6 +31,8 @@ export function lireReclamations(v: unknown): Reclamation[] {
         reponseVendeur: lireTexte(o.reponse_vendeur),
         numeroCommande: lireTexte(lireObjet(o.commandes).numero) ?? "",
         creeLe: lireTexte(o.created_at) ?? "",
+        misAJour: lireTexte(o.updated_at) ?? lireTexte(o.created_at) ?? "",
+        remboursementId: lireTexte(o.remboursement_id),
       };
     })
     .filter((r): r is Reclamation => r !== null);
@@ -43,6 +49,12 @@ export interface Remboursement {
   boutique: string;
   numeroCommande: string;
   creeLe: string;
+  misAJour: string;
+  /** « Acceptée » | « Refusée », posée par la boutique. */
+  decisionVendeur: string | null;
+  /** Échéance de réponse de la boutique, au-delà de laquelle la demande part en arbitrage. */
+  echeanceVendeur: string | null;
+  rembourseLe: string | null;
 }
 
 export function lireRemboursements(v: unknown): Remboursement[] {
@@ -62,6 +74,10 @@ export function lireRemboursements(v: unknown): Remboursement[] {
         boutique: lireTexte(lireObjet(o.vendeur).name) ?? "Boutique",
         numeroCommande: lireTexte(lireObjet(o.commandes).numero) ?? "",
         creeLe: lireTexte(o.created_at) ?? "",
+        misAJour: lireTexte(o.updated_at) ?? lireTexte(o.created_at) ?? "",
+        decisionVendeur: lireTexte(o.decision_vendeur),
+        echeanceVendeur: lireTexte(o.vendeur_deadline),
+        rembourseLe: lireTexte(o.rembourse_le),
       };
     })
     .filter((r): r is Remboursement => r !== null);

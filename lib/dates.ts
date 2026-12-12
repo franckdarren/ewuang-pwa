@@ -37,6 +37,33 @@ export function formatJourHeure(iso: string | null | undefined): string {
   return d ? JOUR_HEURE.format(d) : "";
 }
 
+const HEURE = new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU, hour: "2-digit", minute: "2-digit" });
+const CLE_JOUR = new Intl.DateTimeFormat("fr-CA", { timeZone: FUSEAU, year: "numeric", month: "2-digit", day: "2-digit" });
+const JOUR_SEMAINE = new Intl.DateTimeFormat("fr-FR", { timeZone: FUSEAU, weekday: "long", day: "numeric", month: "long" });
+
+/** « 14:05 » */
+export function formatHeure(iso: string | null | undefined): string {
+  const d = date(iso);
+  return d ? HEURE.format(d) : "";
+}
+
+/** Jour calendaire au Gabon, « 2026-12-12 » : clé de regroupement d'une liste. */
+export function cleJour(iso: string | null | undefined): string {
+  const d = date(iso);
+  return d ? CLE_JOUR.format(d) : "";
+}
+
+/** Intitulé de jour d'ewg (`_buildDateLabel`) : « Aujourd'hui », « Hier », « Jeudi 10 décembre ». */
+export function intituleJour(iso: string | null | undefined, maintenant: number): string {
+  const d = date(iso);
+  if (!d) return "";
+  const cle = CLE_JOUR.format(d);
+  if (cle === CLE_JOUR.format(maintenant)) return "Aujourd'hui";
+  if (cle === CLE_JOUR.format(maintenant - 24 * 60 * 60 * 1000)) return "Hier";
+  const texte = JOUR_SEMAINE.format(d);
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
+
 const DELAI_RETRAIT_MS = 48 * 60 * 60 * 1000;
 const DECALAGE_LIBREVILLE_MS = 60 * 60 * 1000;
 
