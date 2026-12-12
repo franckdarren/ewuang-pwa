@@ -52,7 +52,8 @@ export function AideInstallation() {
       role="dialog"
       aria-labelledby="aide-installation-titre"
       className="fixed inset-x-3 z-50 rounded-2xl bg-primaire p-4 text-white shadow-xl"
-      style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.75rem)" }}
+      // Au-dessus de la barre d'onglets (4 rem) de la coquille.
+      style={{ bottom: "calc(env(safe-area-inset-bottom) + 4.75rem)" }}
     >
       <div className="flex items-start gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- icône locale de 48 px, déjà en cache */}

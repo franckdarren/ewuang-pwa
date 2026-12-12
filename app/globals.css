@@ -4,6 +4,8 @@
 :root {
   --primaire: #183356;
   --secondaire: #83cbcc;
+  /* secondaryTextColor d'ewg : turquoise lisible sur blanc (le #83cbcc ne l'est pas). */
+  --secondaire-fonce: #0a7272;
   --tertiaire: #f6e824;
   --erreur: #b00020;
   --succes: #2e7d32;
@@ -17,6 +19,7 @@
 @theme inline {
   --color-primaire: var(--primaire);
   --color-secondaire: var(--secondaire);
+  --color-secondaire-fonce: var(--secondaire-fonce);
   --color-tertiaire: var(--tertiaire);
   --color-erreur: var(--erreur);
   --color-succes: var(--succes);
@@ -37,9 +40,9 @@ body {
   background: var(--fond);
   color: var(--texte);
   font-family: var(--font-sans);
-  /* Zones de sécurité iOS (encoche, barre d'accueil) en mode installé. */
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
+  /* Zones de sécurité iOS : gérées par chaque coquille (en-tête collant, barre
+     d'onglets fixe) — une marge ici se cumulerait avec les leurs. Seuls les
+     côtés (iPhone en paysage) restent globaux. */
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
   /* Pas de « rebond » qui révèle le fond derrière l'appli. */

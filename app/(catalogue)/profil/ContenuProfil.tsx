@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Bouton } from "@/components/ui/Bouton";
+import { OverlayChargement } from "@/components/ui/OverlayChargement";
+import { LIENS_LEGAUX } from "@/lib/config";
+import { useAuthStore } from "@/stores/authStore";
+
+/**
+ * Profil — minimal en Phase 1 : identité, déconnexion, documents légaux.
+ * Commandes, réclamations, notifications et édition du profil : Phase 2.
+ */
+export function ContenuProfil() {
+  const router = useRouter();
+  const etat = useAuthStore((s) => s.etat);
+  const profil = useAuthStore((s) => s.profil);
+  const deconnecter = useAuthStore((s) => s.deconnecter);
+  const [enCours, setEnCours] = useState(false);
+
+  if (etat === "inconnu") {
+    return <div className="h-32 animate-pulse rounded-2xl bg-surface" aria-busy="true" />;
+  }
+
+  if (etat === "deconnecte" || !profil) {
+    return (
+      <section className="space-y-4 rounded-2xl bg-surface p-6 text-center">
+        <h1 className="text-xl font-bold text-primaire">Bienvenue sur Ewuang</h1>
+        <p className="text-sm text-texte-secondaire">Connectez-vous pour commander et suivre vos achats.</p>
+        <Link href="/login?suite=/profil" className="block rounded-xl bg-primaire px-5 py-3 font-semibold text-white">
+          Se connecter
+        </Link>
+        <Link href="/inscription" className="block font-semibold text-primaire hover:underline">
+          Créer un compte
+        </Link>
+      </section>
+    );
+  }
+
+  async function handleDeconnexion() {
+    setEnCours(true);
+    await deconnecter();
+    router.replace("/");
+  }
+
+  const initiale = (profil.name ?? profil.email ?? "?").trim().charAt(0).toUpperCase();
+
+  return (
+    <div className="space-y-6">
+      {enCours && <OverlayChargement message="Déconnexion…" />}
+      <header className="flex items-center gap-4">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primaire text-2xl font-bold text-white" aria-hidden>
+          {initiale}
+        </div>
+        <div className="min-w-0">
+          <h1 className="truncate text-xl font-bold text-primaire">{profil.name ?? "Mon compte"}</h1>
+          {profil.email && <p className="truncate text-sm text-texte-secondaire">{profil.email}</p>}
+          <p className="mt-1 inline-block rounded-full bg-secondaire/25 px-2 py-0.5 text-xs font-semibold text-primaire">
+            {profil.role === "Boutique" ? "Boutique" : "Client"}
+          </p>
+        </div>
+      </header>
+
+      {profil.role === "Boutique" && (
+        <p className="rounded-2xl bg-tertiaire/30 p-4 text-sm">
+          L&apos;espace boutique (commandes reçues, stocks, gains) arrive bientôt dans cette application. En attendant,
+          utilisez l&apos;application Ewuang.
+        </p>
+      )}
+
+      <nav aria-label="Documents légaux" className="divide-y divide-bordure rounded-2xl ring-1 ring-bordure">
+        <a href={LIENS_LEGAUX.conditions} target="_blank" rel="noopener noreferrer" className="flex justify-between px-4 py-3.5 text-sm hover:bg-surface">
+          Conditions générales <span aria-hidden>↗</span>
+        </a>
+        <a href={LIENS_LEGAUX.confidentialite} target="_blank" rel="noopener noreferrer" className="flex justify-between px-4 py-3.5 text-sm hover:bg-surface">
+          Politique de confidentialité <span aria-hidden>↗</span>
+        </a>
+      </nav>
+
+      <Bouton variante="secondaire" onClick={handleDeconnexion} disabled={enCours}>
+        Se déconnecter
+      </Bouton>
+    </div>
+  );
+}

@@ -9,6 +9,16 @@ import { OverlayChargement } from "@/components/ui/OverlayChargement";
 import { seConnecter } from "@/lib/auth/client";
 import { useAuthStore } from "@/stores/authStore";
 
+/**
+ * `?suite=/commande` : où revenir après connexion. Uniquement un chemin interne
+ * (« / » suivi d'autre chose que « / » ou « \ ») — jamais une URL externe,
+ * sinon le lien de connexion servirait de redirection ouverte.
+ */
+function destinationApresConnexion(): string {
+  const suite = new URLSearchParams(window.location.search).get("suite");
+  return suite && /^\/(?![/\\])/.test(suite) ? suite : "/";
+}
+
 export function FormulaireConnexion() {
   const router = useRouter();
   const ouvrir = useAuthStore((s) => s.ouvrir);
@@ -32,7 +42,7 @@ export function FormulaireConnexion() {
         setErreur(echec);
         return;
       }
-      router.replace("/");
+      router.replace(destinationApresConnexion());
     } finally {
       setEnCours(false);
     }

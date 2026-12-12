@@ -11,6 +11,20 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  images: {
+    // Images d'articles, de variations et logos : buckets publics du projet
+    // Supabase d'Ewuang uniquement (pas `*.supabase.co`, qui ferait de notre
+    // optimiseur un service ouvert à tout projet). `search` omis : les URL
+    // portent un `?t=<horodatage>` de contournement de cache.
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://tfiljeinnhmyamkmqcem.supabase.co").hostname,
+        pathname: "/storage/v1/object/public/**",
+      },
+    ],
+    formats: ["image/avif", "image/webp"],
+  },
   async headers() {
     return [
       {
