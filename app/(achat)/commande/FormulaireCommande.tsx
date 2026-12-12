@@ -139,7 +139,7 @@ export function FormulaireCommande() {
           ].map((m) => (
             <label
               key={m.titre}
-              className={`cursor-pointer rounded-2xl p-3 ring-2 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primaire ${
+              className={`cursor-pointer rounded-2xl p-3 ring-2 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-primaire ${
                 livraison === m.valeur ? "bg-white ring-primaire" : "bg-white/60 ring-bordure"
               }`}
             >

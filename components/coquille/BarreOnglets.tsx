@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
+type Onglet = { href: string; libelle: string; icone: ReactNode; actif: (p: string) => boolean };
+
 /** Les 4 onglets de la coquille client d'ewg : Accueil, Articles, Catégories, Profil. */
-const ONGLETS: { href: string; libelle: string; icone: ReactNode; actif: (p: string) => boolean }[] = [
+const ONGLETS_CLIENT: Onglet[] = [
   {
     href: "/",
     libelle: "Accueil",
@@ -44,24 +46,69 @@ const ONGLETS: { href: string; libelle: string; icone: ReactNode; actif: (p: str
   },
 ];
 
+/** Espace Boutique : tableau de bord, commandes reçues, stocks, le reste. */
+const ONGLETS_BOUTIQUE: Onglet[] = [
+  {
+    href: "/boutique",
+    libelle: "Accueil",
+    actif: (p) => p === "/boutique",
+    icone: <path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" />,
+  },
+  {
+    href: "/boutique/commandes",
+    libelle: "Commandes",
+    actif: (p) => p.startsWith("/boutique/commandes"),
+    icone: (
+      <>
+        <path d="M6 3h12l1 4H5z" />
+        <path d="M5 7h14v12a2 2 0 01-2 2H7a2 2 0 01-2-2z" />
+        <path d="M9 11h6" />
+      </>
+    ),
+  },
+  {
+    href: "/boutique/stocks",
+    libelle: "Stocks",
+    actif: (p) => p.startsWith("/boutique/stocks"),
+    icone: <path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10" />,
+  },
+  {
+    href: "/boutique/plus",
+    libelle: "Plus",
+    // Tout le reste de l'espace : articles, gains, statistiques, avis, membres…
+    actif: (p) =>
+      p.startsWith("/boutique/") && !p.startsWith("/boutique/commandes") && !p.startsWith("/boutique/stocks"),
+    icone: (
+      <>
+        <circle cx="5" cy="12" r="1.5" />
+        <circle cx="12" cy="12" r="1.5" />
+        <circle cx="19" cy="12" r="1.5" />
+      </>
+    ),
+  },
+];
+
+const ESPACES = { client: ONGLETS_CLIENT, boutique: ONGLETS_BOUTIQUE } as const;
+type Espace = keyof typeof ESPACES;
+
 /**
  * Le chemin courant n'est connu qu'à la requête sur les routes dynamiques
  * (`/article/[id]`…) : la barre est prérendue sans onglet actif, puis la
  * version qui lit le chemin la remplace aussitôt.
  */
-export function BarreOnglets() {
+export function BarreOnglets({ espace = "client" }: { espace?: Espace }) {
   return (
-    <Suspense fallback={<Barre chemin="" />}>
-      <BarreActive />
+    <Suspense fallback={<Barre chemin="" onglets={ESPACES[espace]} />}>
+      <BarreActive onglets={ESPACES[espace]} />
     </Suspense>
   );
 }
 
-function BarreActive() {
-  return <Barre chemin={usePathname()} />;
+function BarreActive({ onglets }: { onglets: Onglet[] }) {
+  return <Barre chemin={usePathname()} onglets={onglets} />;
 }
 
-function Barre({ chemin }: { chemin: string }) {
+function Barre({ chemin, onglets }: { chemin: string; onglets: Onglet[] }) {
   return (
     <nav
       aria-label="Navigation principale"
@@ -69,7 +116,7 @@ function Barre({ chemin }: { chemin: string }) {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="mx-auto grid max-w-3xl grid-cols-4">
-        {ONGLETS.map((o) => {
+        {onglets.map((o) => {
           const actif = o.actif(chemin);
           return (
             <li key={o.href}>

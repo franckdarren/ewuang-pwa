@@ -13,7 +13,7 @@
  * Changer VERSION purge les anciens caches à l'activation.
  */
 
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE_STATIQUE = `ewg-statique-${VERSION}`;
 const CACHE_PAGES = `ewg-pages-${VERSION}`;
 const CACHE_IMAGES = `ewg-images-${VERSION}`;
@@ -76,6 +76,51 @@ async function reseauDabord(requete) {
     return (await caches.match(requete)) ?? (await caches.match(PAGE_HORS_LIGNE)) ?? Response.error();
   }
 }
+
+/*
+ * Notifications Web Push (envoyées par ewuang-web, app/lib/pushWeb.ts).
+ * Charge : { titre, message, type, lien }. L'écran à ouvrir est calculé par
+ * /notifications/ouvrir, même règle que la liste des notifications.
+ *
+ * Toujours afficher quelque chose : Safari révoque l'abonnement d'un site qui
+ * reçoit un push sans montrer de notification (`userVisibleOnly`).
+ */
+self.addEventListener("push", (event) => {
+  let d = {};
+  try {
+    d = event.data ? event.data.json() : {};
+  } catch {
+    d = { message: event.data ? event.data.text() : "" };
+  }
+  const titre = typeof d.titre === "string" && d.titre ? d.titre : "Ewuang";
+  const parametres = new URLSearchParams({ type: typeof d.type === "string" ? d.type : "" });
+  if (typeof d.lien === "string" && d.lien) parametres.set("lien", d.lien);
+  event.waitUntil(
+    self.registration.showNotification(titre, {
+      body: typeof d.message === "string" ? d.message : "",
+      icon: "/icons/Icon-192.png",
+      badge: "/icons/Icon-192.png",
+      lang: "fr",
+      data: { url: `/notifications/ouvrir?${parametres.toString()}` },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/notifications";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((fenetres) => {
+      // Une fenêtre de la PWA est déjà ouverte : on la réutilise.
+      for (const f of fenetres) {
+        if (new URL(f.url).origin === self.location.origin && "focus" in f) {
+          return f.navigate(url).then((nf) => (nf ?? f).focus());
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});
 
 self.addEventListener("fetch", (event) => {
   const requete = event.request;

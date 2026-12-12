@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bouton } from "@/components/ui/Bouton";
+import { ActivationNotifications } from "@/components/push/ActivationNotifications";
 import { OverlayChargement } from "@/components/ui/OverlayChargement";
 import { LIENS_LEGAUX } from "@/lib/config";
 import { useAuthStore } from "@/stores/authStore";
@@ -68,11 +69,13 @@ export function ContenuProfil() {
         </div>
       </header>
 
+      <ActivationNotifications />
+
       {profil.role === "Boutique" && (
-        <p className="rounded-2xl bg-tertiaire/30 p-4 text-sm">
-          L&apos;espace boutique (commandes reçues, stocks, gains) arrive bientôt dans cette application. En attendant,
-          utilisez l&apos;application Ewuang.
-        </p>
+        <Link href="/boutique" className="flex items-center justify-between rounded-2xl bg-primaire p-4 font-semibold text-white">
+          Ouvrir l&apos;espace boutique
+          <span aria-hidden>›</span>
+        </Link>
       )}
 
       <nav aria-label="Mon compte" className="divide-y divide-bordure overflow-hidden rounded-2xl ring-1 ring-bordure">

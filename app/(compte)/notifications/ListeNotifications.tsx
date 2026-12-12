@@ -2,14 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ActivationNotifications } from "@/components/push/ActivationNotifications";
 import { ListeChargement, ListeErreur, ListeVide } from "@/components/ui/EtatsListe";
 import { apiEnvoyer } from "@/lib/apiFetch";
 import { formatJourHeure } from "@/lib/dates";
 import { destinationNotification, lirePageNotifications, type Notification } from "@/lib/notifications/types";
 import { useApi } from "@/lib/useApi";
+import { useAuthStore } from "@/stores/authStore";
 
 export function ListeNotifications() {
   const router = useRouter();
+  const role = useAuthStore((s) => s.profil?.role);
   const [page, setPage] = useState(1);
   const r = useApi(`/notifications/list?page=${page}&limit=30`, lirePageNotifications);
   // Lues localement : pas besoin de recharger la liste pour éteindre une pastille.
@@ -26,7 +29,7 @@ export function ListeNotifications() {
       // Sans attendre : la navigation ne doit pas dépendre du réseau.
       void apiEnvoyer(`/notifications/mark-read/${n.id}`, "PATCH");
     }
-    router.push(destinationNotification(n));
+    router.push(destinationNotification(n, role === "Boutique" ? "Boutique" : "Client"));
   }
 
   async function toutMarquerLu() {
@@ -39,6 +42,7 @@ export function ListeNotifications() {
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 space-y-3 px-4 py-4">
+      <ActivationNotifications />
       {nonLues > 0 && (
         <div className="flex justify-end">
           <button type="button" onClick={toutMarquerLu} className="text-sm font-semibold text-primaire hover:underline">

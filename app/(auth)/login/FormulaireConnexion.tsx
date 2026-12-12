@@ -14,9 +14,11 @@ import { useAuthStore } from "@/stores/authStore";
  * (« / » suivi d'autre chose que « / » ou « \ ») — jamais une URL externe,
  * sinon le lien de connexion servirait de redirection ouverte.
  */
-function destinationApresConnexion(): string {
+function destinationApresConnexion(role: string): string {
   const suite = new URLSearchParams(window.location.search).get("suite");
-  return suite && /^\/(?![/\\])/.test(suite) ? suite : "/";
+  if (suite && /^\/(?![/\\])/.test(suite)) return suite;
+  // Sans retour demandé, une boutique arrive dans son espace, comme dans ewg.
+  return role === "Boutique" ? "/boutique" : "/";
 }
 
 export function FormulaireConnexion() {
@@ -42,7 +44,7 @@ export function FormulaireConnexion() {
         setErreur(echec);
         return;
       }
-      router.replace(destinationApresConnexion());
+      router.replace(destinationApresConnexion(resultat.profil.role));
     } finally {
       setEnCours(false);
     }

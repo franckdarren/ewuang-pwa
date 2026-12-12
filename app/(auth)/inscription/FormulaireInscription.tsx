@@ -97,7 +97,7 @@ export function FormulaireInscription() {
           {(["Client", "Boutique"] as const).map((r) => (
             <label
               key={r}
-              className={`flex h-10 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primaire ${
+              className={`flex h-10 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-primaire ${
                 role === r ? "bg-white text-primaire shadow-sm" : "text-texte-secondaire"
               }`}
             >

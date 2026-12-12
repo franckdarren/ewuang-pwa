@@ -53,8 +53,12 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
  * désignent des routes d'ewg, absentes ici : on ne les suit pas, on retombe sur
  * l'accueil plutôt que sur une page introuvable.
  */
-export function destinationNotification(n: Pick<Notification, "type" | "lien">): string {
-  if (n.lien?.startsWith("/remboursements/")) return "/remboursements";
+export function destinationNotification(
+  n: Pick<Notification, "type" | "lien">,
+  role: "Client" | "Boutique" = "Client",
+): string {
+  const boutique = role === "Boutique";
+  if (n.lien?.startsWith("/remboursements/")) return boutique ? "/boutique/remboursements" : "/remboursements";
   switch (normaliser(n.type)) {
     case "message": {
       const fil = n.lien?.match(UUID)?.[0];
@@ -62,10 +66,15 @@ export function destinationNotification(n: Pick<Notification, "type" | "lien">):
     }
     case "commande":
     case "livraison":
+      return boutique ? "/boutique/commandes?statut=toutes" : "/commandes";
     case "avis":
-      return "/commandes";
+      return boutique ? "/boutique" : "/commandes";
+    case "stock":
+    case "alerte stock":
+    case "alerte_stock":
+      return boutique ? "/boutique/stocks" : "/notifications";
     case "reclamation":
-      return "/reclamations";
+      return boutique ? "/boutique/reclamations" : "/reclamations";
     case "promotion":
       return "/articles";
     case "diffusion":

@@ -154,6 +154,10 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
   },
 
   deconnecter: async () => {
+    // Avant d'effacer le jeton : le retrait de l'abonnement push est un appel
+    // authentifié. Import dynamique : `lib/push` dépend d'apiFetch, qui dépend
+    // de ce store.
+    await import("@/lib/push/client").then((m) => m.desactiverPush()).catch(() => undefined);
     set({ etat: "deconnecte", token: null, profil: null });
     await fetch("/session", { method: "DELETE" }).catch(() => undefined);
   },

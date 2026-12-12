@@ -67,7 +67,7 @@ export function Composeur({ filId, onEnvoye }: Props) {
           </p>
         )}
         <div className="flex items-end gap-2">
-          <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-primaire hover:bg-surface has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primaire">
+          <label className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-primaire hover:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-primaire">
             <span className="sr-only">Joindre une photo</span>
             <input
               ref={fichierRef}
