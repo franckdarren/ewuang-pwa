@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Couleurs d'ewg (ewuang_core/lib/utils/colors.dart). */
+:root {
+  --primaire: #183356;
+  --secondaire: #83cbcc;
+  --tertiaire: #f6e824;
+  --erreur: #b00020;
+  --succes: #2e7d32;
+  --fond: #ffffff;
+  --surface: #f5f6fa;
+  --bordure: #e4e7eb;
+  --texte: #1a1a1a;
+  --texte-secondaire: #5c5c5c;
+}
+
+@theme inline {
+  --color-primaire: var(--primaire);
+  --color-secondaire: var(--secondaire);
+  --color-tertiaire: var(--tertiaire);
+  --color-erreur: var(--erreur);
+  --color-succes: var(--succes);
+  --color-fond: var(--fond);
+  --color-surface: var(--surface);
+  --color-bordure: var(--bordure);
+  --color-texte: var(--texte);
+  --color-texte-secondaire: var(--texte-secondaire);
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  /* Pas de surbrillance grise au toucher sur iOS. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--font-sans);
+  /* Zones de sécurité iOS (encoche, barre d'accueil) en mode installé. */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  /* Pas de « rebond » qui révèle le fond derrière l'appli. */
+  overscroll-behavior-y: none;
+}
