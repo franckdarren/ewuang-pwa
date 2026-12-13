@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
 import { useEstHydrate } from "@/lib/useEstHydrate";
+import { ONGLETS_PRINCIPAUX_BOUTIQUE } from "./ongletsBoutique";
 import { nombreArticles, usePanierStore } from "@/stores/panierStore";
 
 /**
@@ -43,14 +44,13 @@ const ONGLETS_BOUTIQUE: Onglet[] = [
     iconeActive: "receipt_long",
     actif: (p) => p.startsWith("/boutique/commandes"),
   },
-  { href: "/boutique/stocks", libelle: "Stocks", icone: "inventory_2_outlined", iconeActive: "inventory_2", actif: (p) => p.startsWith("/boutique/stocks") },
   {
-    href: "/boutique/plus",
+    // `ShopPage` d'ewg : la vitrine de la boutique, ici « Mes articles ».
+    href: "/boutique/articles",
     libelle: "Boutique",
     icone: "store_outlined",
     iconeActive: "store",
-    // Tout le reste de l'espace : articles, gains, statistiques, avis, membres…
-    actif: (p) => p.startsWith("/boutique/") && !p.startsWith("/boutique/commandes") && !p.startsWith("/boutique/stocks"),
+    actif: (p) => p === "/boutique/articles",
   },
 ];
 
@@ -130,7 +130,12 @@ function PastilleRebond({ nombre }: { nombre: number }) {
 /* ── Boutique ────────────────────────────────────────────────────────────── */
 
 function BarreBoutique({ chemin }: { chemin: string }) {
+  // Comme `BoutiqueHomePage._isSubPage` : pas de barre sur les sous-pages.
+  if (!ONGLETS_PRINCIPAUX_BOUTIQUE.includes(chemin)) return null;
   return (
+    <>
+    {/* Réserve sous le contenu : pilule de 80 px + 16 px de marge + zone sûre. */}
+    <div aria-hidden style={{ height: "calc(env(safe-area-inset-bottom) + 7.5rem)" }} />
     <nav
       aria-label="Navigation de la boutique"
       className="fixed inset-x-0 bottom-0 z-40 px-4"
@@ -162,5 +167,6 @@ function BarreBoutique({ chemin }: { chemin: string }) {
         })}
       </ul>
     </nav>
+    </>
   );
 }

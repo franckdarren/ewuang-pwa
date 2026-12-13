@@ -168,7 +168,7 @@ function DetailGroupe({ groupe }: { groupe: GroupeCommande }) {
       <div className="mt-6 rounded-2xl bg-primaire p-4 text-white">
         <p className="flex items-center justify-between gap-3">
           <span className="text-ewg-md text-white/70">Total payé</span>
-          <span className="truncate text-ewg-xxl font-extrabold">{formatFcfa(groupe.total)}</span>
+          <span className="min-w-0 truncate text-ewg-xxl font-extrabold">{formatFcfa(groupe.total)}</span>
         </p>
         {retrait ? (
           <p className="mt-1.5 flex items-center justify-between gap-3 text-ewg-sm">
@@ -176,7 +176,7 @@ function DetailGroupe({ groupe }: { groupe: GroupeCommande }) {
               <Icone nom="storefront_outlined" taille={13} />
               Retrait en boutique
             </span>
-            <span className="truncate font-semibold text-white/85">Sans frais de livraison</span>
+            <span className="min-w-0 truncate font-semibold text-white/85">Sans frais de livraison</span>
           </p>
         ) : (
           groupe.fraisLivraison > 0 && (
@@ -185,7 +185,7 @@ function DetailGroupe({ groupe }: { groupe: GroupeCommande }) {
                 <Icone nom="local_shipping_outlined" taille={13} />
                 dont livraison
               </span>
-              <span className="truncate font-semibold text-white/85">{formatFcfa(groupe.fraisLivraison)}</span>
+              <span className="min-w-0 truncate font-semibold text-white/85">{formatFcfa(groupe.fraisLivraison)}</span>
             </p>
           )
         )}

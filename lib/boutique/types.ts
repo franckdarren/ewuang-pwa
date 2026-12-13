@@ -1,3 +1,4 @@
+import { lireRemboursements, type Remboursement } from "@/lib/apresVente/types";
 import { lireListe, lireNombre, lireObjet, lireTexte } from "@/lib/catalogue/types";
 import type { LigneCommande } from "@/lib/commandes/types";
 
@@ -105,39 +106,14 @@ export function lireReclamationsBoutique(v: unknown): ReclamationBoutique[] {
     .filter((r): r is ReclamationBoutique => r !== null);
 }
 
-export interface RemboursementVendeur {
-  id: string;
-  statut: string;
-  motif: string;
-  montant: number;
-  decision: string | null;
-  motifVendeur: string | null;
-  echeance: string | null;
-  client: string;
-  numeroCommande: string;
-  creeLe: string;
-}
+/** Une demande vue par la boutique : la demande du client, et qui la fait. */
+export type RemboursementVendeur = Remboursement & { client: string };
 
 export function lireRemboursementsVendeur(v: unknown): RemboursementVendeur[] {
-  return lireListe(lireObjet(v).remboursements)
-    .map((r) => {
-      const o = lireObjet(r);
-      const id = lireTexte(o.id);
-      if (!id) return null;
-      return {
-        id,
-        statut: lireTexte(o.statut) ?? "",
-        motif: lireTexte(o.motif) ?? "",
-        montant: lireNombre(o.montant),
-        decision: lireTexte(o.decision_vendeur),
-        motifVendeur: lireTexte(o.motif_vendeur),
-        echeance: lireTexte(o.vendeur_deadline),
-        client: lireTexte(lireObjet(o.client).name) ?? "Client",
-        numeroCommande: lireTexte(lireObjet(o.commandes).numero) ?? "",
-        creeLe: lireTexte(o.created_at) ?? "",
-      };
-    })
-    .filter((r): r is RemboursementVendeur => r !== null);
+  const noms = new Map(
+    lireListe(lireObjet(v).remboursements).map((r) => [lireTexte(lireObjet(r).id), lireTexte(lireObjet(lireObjet(r).client).name)] as const),
+  );
+  return lireRemboursements(v).map((r) => ({ ...r, client: noms.get(r.id) ?? "Client" }));
 }
 
 /** Miroir de `CLOS` (reclamations/[id]/reponse-vendeur.ts) — le serveur reste juge. */

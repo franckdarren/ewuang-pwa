@@ -19,6 +19,12 @@ export interface Profil {
   image: string | null;
   /** Boutique effective (gérant → boutique du propriétaire). */
   boutique_id: string | null;
+  /** Comptes Boutique : logo, label de certification, slug du lien de partage `/b/<slug>`. */
+  logo?: string | null;
+  certifiee?: boolean;
+  slug?: string | null;
+  /** Nom du propriétaire ou du gérant (comptes Boutique). */
+  proprietaire?: string | null;
 }
 
 export type EtatSession = "inconnu" | "connecte" | "deconnecte";
@@ -61,6 +67,10 @@ export function profilDepuisUsers(ligne: unknown, boutiqueId: string | null): Pr
     phone: texte(o.phone),
     image: texte(o.image),
     boutique_id: texte(o.boutique_id) ?? boutiqueId,
+    logo: texte(o.url_logo),
+    certifiee: o.is_certified === true,
+    slug: texte(o.slug),
+    proprietaire: texte(o.owner_name),
   };
 }
 

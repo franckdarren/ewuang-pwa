@@ -281,6 +281,41 @@ dialog.feuille-bas[open]::backdrop {
   animation: ewg-voile 250ms ease-out both;
 }
 
+/* Vitrine d'une boutique (`BoutiqueShopClientPage`) : le logo de fond entre
+   en fondu en se resserrant (×1,08 → ×1), puis le nom monte de 35 %. 500 ms. */
+@keyframes ewg-vitrine-fond {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@keyframes ewg-vitrine-texte {
+  0%,
+  30% {
+    opacity: 0;
+    transform: translateY(35%);
+  }
+}
+.entree-vitrine-fond {
+  animation: ewg-vitrine-fond 500ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+.entree-vitrine-texte {
+  animation: ewg-vitrine-texte 500ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+
+/* Drawer Material : le tiroir glisse depuis la gauche, 250 ms. */
+@keyframes ewg-tiroir {
+  from {
+    transform: translateX(-100%);
+  }
+}
+dialog.tiroir[open] {
+  animation: ewg-tiroir 250ms cubic-bezier(0.2, 0, 0, 1);
+}
+dialog.tiroir[open]::backdrop {
+  animation: ewg-voile 250ms ease-out both;
+}
+
 /* Transitions entre écrans (components/animations/Glissement.tsx) : glissement
    de type Cupertino, comme le PageTransitionsTheme iOS d'ewg. La racine ne
    s'anime pas : seul le contenu des pages glisse, onglets et en-têtes fixes
@@ -344,6 +379,10 @@ dialog.feuille-bas[open]::backdrop {
   .respiration,
   dialog.feuille-bas[open],
   dialog.feuille-bas[open]::backdrop,
+  dialog.tiroir[open],
+  dialog.tiroir[open]::backdrop,
+  .entree-vitrine-fond,
+  .entree-vitrine-texte,
   ::view-transition-new(*),
   ::view-transition-old(*) {
     animation: none !important;

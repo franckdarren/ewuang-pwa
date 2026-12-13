@@ -38,7 +38,11 @@ export function FicheArticle({ article: a }: { article: Article }) {
           )}
           {a.vendeur && (
             <div className="mt-4">
-              <BlocBoutique nom={a.vendeur.name} certifiee={a.vendeur.is_certified} />
+              <BlocBoutique
+                nom={a.vendeur.name}
+                certifiee={a.vendeur.is_certified}
+                href={`/boutiques/${encodeURIComponent(a.user_id)}?depuis=${encodeURIComponent(`/article/${a.id}`)}`}
+              />
             </div>
           )}
           {a.variations.length > 0 && (

@@ -178,9 +178,9 @@ function Ligne({ ligne: l }: { ligne: LignePanier }) {
         <p className="truncate text-ewg-base font-semibold leading-[1.2] text-primaire">{l.nom || "Article"}</p>
         {l.libelleVariation && <p className="mt-0.75 truncate text-ewg-sm tracking-[0.2px] text-texte-secondaire">{l.libelleVariation}</p>}
         <p className="mt-1.25 flex items-baseline gap-1.5">
-          <span className="prix-carte truncate text-secondaire-fonce">{formatFcfa(l.prix * l.quantite)}</span>
+          <span className="min-w-0 prix-carte truncate text-secondaire-fonce">{formatFcfa(l.prix * l.quantite)}</span>
           {l.quantite > 1 && (
-            <span className="truncate text-ewg-xs font-medium tracking-[0.2px] text-texte-tertiaire">
+            <span className="min-w-0 truncate text-ewg-xs font-medium tracking-[0.2px] text-texte-tertiaire">
               {formatFcfa(l.prix)} × {l.quantite}
             </span>
           )}

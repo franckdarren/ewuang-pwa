@@ -16,7 +16,7 @@ export default function PageCommandesBoutique(props: PageProps<"/boutique/comman
 async function Contenu({ searchParams }: { searchParams: PageProps<"/boutique/commandes">["searchParams"] }) {
   const sp = await searchParams;
   const brut = Array.isArray(sp.statut) ? sp.statut[0] : sp.statut;
-  const filtre: CleFiltre = brut && brut in FILTRES ? (brut as CleFiltre) : "preparation";
+  const filtre: CleFiltre = brut && brut in FILTRES ? (brut as CleFiltre) : "toutes";
   return (
     <GardeBoutique suite={`/boutique/commandes?statut=${filtre}`}>
       <CommandesRecues filtreInitial={filtre} />

@@ -63,7 +63,7 @@ export function PastilleStatut({ libelle, classes, icone }: { libelle: string; c
   return (
     <span className={`inline-flex min-w-0 max-w-full items-center gap-1 rounded-lg px-2 py-0.75 text-ewg-xs font-bold ${classes}`}>
       {icone && <Icone nom={icone} taille={12} className="shrink-0" />}
-      <span className="truncate">{libelle}</span>
+      <span className="min-w-0 truncate">{libelle}</span>
     </span>
   );
 }

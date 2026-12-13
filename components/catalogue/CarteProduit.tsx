@@ -70,8 +70,9 @@ export function CarteProduit({ article: a, nouveau = false, prioritaire = false,
           <h3 className="truncate text-ewg-sm font-bold leading-[1.3] text-primaire">{a.nom}</h3>
           {a.vendeur && (
             <p className="mt-0.5 flex items-center gap-0.75 text-ewg-xs font-medium text-secondaire-fonce">
-              <Icone nom="store_rounded" taille={10} />
-              <span className="truncate">{a.vendeur.name}</span>
+              <Icone nom="store_rounded" taille={10} className="shrink-0" />
+              {/* `min-w-0` : un élément flex ne rétrécit pas sous la largeur de son texte, l'ellipse ne s'afficherait jamais. */}
+              <span className="min-w-0 truncate">{a.vendeur.name}</span>
             </p>
           )}
           <p className="mt-1 flex items-baseline gap-1.25">

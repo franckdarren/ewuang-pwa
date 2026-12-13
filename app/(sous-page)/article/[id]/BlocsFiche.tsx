@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LienAvant } from "@/components/animations/Glissement";
 import { Icone } from "@/components/ui/Icone";
 import type { Article } from "@/lib/catalogue/types";
 import { formatNombre } from "@/lib/format";
@@ -46,21 +47,30 @@ export function BlocDescription({ texte }: { texte: string }) {
   );
 }
 
-/** `_buildBoutiqueLink` : encart turquoise à 8 %, bord 25 %, pastille vitrine, « Vendu par ». */
-export function BlocBoutique({ nom, certifiee }: { nom: string; certifiee: boolean }) {
+/**
+ * `_buildBoutiqueLink` : encart turquoise à 8 %, bord 25 %, pastille vitrine,
+ * « Vendu par », flèche ; ouvre la vitrine de la boutique, d'où la flèche
+ * retour ramène à cette fiche.
+ */
+export function BlocBoutique({ nom, certifiee, href }: { nom: string; certifiee: boolean; href: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-[14px] border border-secondaire/25 bg-secondaire/8 px-3.5 py-3">
+    <LienAvant
+      href={href}
+      aria-label={`Voir la boutique ${nom}`}
+      className="flex items-center gap-3 rounded-[14px] border border-secondaire/25 bg-secondaire/8 px-3.5 py-3 transition-colors active:bg-secondaire/15"
+    >
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-secondaire/15 text-secondaire">
         <Icone nom="storefront_rounded" taille={20} />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-ewg-xs font-medium text-primaire/55">Vendu par</p>
-        <p className="flex items-center gap-1 truncate text-ewg-base font-bold text-primaire">
-          {nom}
+        <p className="flex items-center gap-1 text-ewg-base font-bold text-primaire">
+          <span className="min-w-0 truncate">{nom}</span>
           {certifiee && <Icone nom="verified_rounded" taille={16} className="shrink-0 text-secondaire-fonce" libelle="Boutique certifiée" />}
         </p>
       </div>
-    </div>
+      <Icone nom="arrow_forward_ios_rounded" taille={16} className="shrink-0 text-secondaire" />
+    </LienAvant>
   );
 }
 

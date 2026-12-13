@@ -105,3 +105,45 @@ export function recherche(q: string, page: number): Promise<PageArticles> {
 export function article(id: string): Promise<Article | null> {
   return sansPanne(`/articles/${encodeURIComponent(id)}`, "minutes", null, lireArticle);
 }
+
+/** Vitrine publique d'une boutique (`BoutiqueInfo` d'ewg). */
+export interface Vitrine {
+  id: string;
+  nom: string;
+  logo: string | null;
+  description: string | null;
+  adresse: string | null;
+  ouverture: string | null;
+  fermeture: string | null;
+  certifiee: boolean;
+}
+
+/**
+ * `null` : boutique inconnue, désactivée **ou** API en panne. Lue dans
+ * `/boutiques/list` (publique, sans e-mail ni téléphone) comme le fait ewg :
+ * `/users/[id]` exige une session.
+ */
+export function vitrine(id: string): Promise<Vitrine | null> {
+  return sansPanne("/boutiques/list", "minutes", null, (d) => {
+    const o = lireListe(d)
+      .map(lireObjet)
+      .find((b) => b.id === id);
+    if (!o) return null;
+    const t = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+    return {
+      id,
+      nom: t(o.name) ?? "Boutique",
+      logo: t(o.url_logo),
+      description: t(o.description),
+      adresse: t(o.address),
+      ouverture: t(o.heure_ouverture),
+      fermeture: t(o.heure_fermeture),
+      certifiee: o.is_certified === true,
+    };
+  });
+}
+
+/** Articles en vente d'une boutique (archivés exclus par l'API). */
+export function articlesBoutique(id: string): Promise<Article[]> {
+  return sansPanne(`/articles/user/${encodeURIComponent(id)}`, "minutes", [], lireArticles);
+}

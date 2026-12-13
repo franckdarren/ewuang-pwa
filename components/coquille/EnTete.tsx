@@ -2,11 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { LienAvant } from "@/components/animations/Glissement";
 import { Icone } from "@/components/ui/Icone";
-import { apiFetch } from "@/lib/apiFetch";
-import { lireNombre, lireObjet } from "@/lib/catalogue/types";
+import { useNonLues } from "@/lib/notifications/useNonLues";
 import { useEstHydrate } from "@/lib/useEstHydrate";
 import { useAuthStore } from "@/stores/authStore";
 import { nombreArticles, usePanierStore } from "@/stores/panierStore";
@@ -57,21 +55,4 @@ function IconeAPastille({ href, icone, nombre, libelle }: { href: string; icone:
       )}
     </LienAvant>
   );
-}
-
-/** Compteur de notifications non lues (`/notifications/count`), relu au retour sur l'appli. */
-function useNonLues(actif: boolean): number {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (!actif) return;
-    const lire = () =>
-      apiFetch("/notifications/count", { cache: "no-store" })
-        .then(async (r) => (r.ok ? setN(lireNombre(lireObjet(await r.json()).unread_count)) : undefined))
-        .catch(() => undefined);
-    void lire();
-    const auRetour = () => document.visibilityState === "visible" && void lire();
-    document.addEventListener("visibilitychange", auRetour);
-    return () => document.removeEventListener("visibilitychange", auRetour);
-  }, [actif]);
-  return actif ? n : 0;
 }
